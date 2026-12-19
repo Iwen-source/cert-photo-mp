@@ -60,26 +60,63 @@
 
 ## 系统架构
 
+### 1. 端云物理隔离与分包引擎架构
+
 ```mermaid
-flowchart LR
-    subgraph MP["微信小程序端（100% 本地处理 · 文件零上传）"]
-        direction TB
-        Main["主包入口<br/>首页 / 寸照 / 文档工作台 / 编辑器 / 预览 / 我的"]
-        Core["核心算法层 (miniprogram/core)<br/>DPI 注入 · 二分压 KB · FloodFill · 裁剪 · 水印双缓冲"]
-        Sub1["分包: print-layout<br/>六寸相纸排版几何引擎"]
-        Sub2["分包: doc-merge<br/>纯 JS PDF 1.4 DCTDecode 封装"]
-        Sub3["分包: document-tools<br/>ZIP/OOXML 编解码 · PDF CMap 提取 · 论文查重/AIGC/润色"]
-        Main --> Core
-        Main --> Sub1
-        Main --> Sub2
-        Main --> Sub3
+flowchart TB
+    classDef page fill:#1E3A8A,stroke:#60A5FA,color:#FFFFFF,stroke-width:1.5px
+    classDef core fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF,stroke-width:1.5px
+    classDef sub fill:#4C1D95,stroke:#A78BFA,color:#FFFFFF,stroke-width:1.5px
+    classDef cloud fill:#7C2D12,stroke:#FDBA74,color:#FFFFFF,stroke-width:1.5px
+
+    subgraph MP["微信小程序端（100% 本地计算 · 照片与文档零上传）"]
+        subgraph Pages["主包视图与组件层"]
+            P1["pages/: home / idphoto / documents / editor / preview / profile"]:::page
+            C1["components/: photo-cropper / photo-processing / ad-slot"]:::page
+        end
+
+        subgraph Core["端侧图像核心引擎 (miniprogram/core/)"]
+            E1["imagePipeline · mattingFloodFill · formalWear (ONNX 推荐)"]:::core
+            E2["dpiInjector (JFIF 300DPI) · kbCompressor (二分压 KB) · watermarkGuard"]:::core
+        end
+
+        subgraph Sub["三大业务分包 (miniprogram/subpackages/)"]
+            S1["print-layout<br/>六寸相纸自动排版引擎"]:::sub
+            S2["doc-merge<br/>纯 JS PDF 1.4 DCTDecode 封装"]:::sub
+            S3["document-tools<br/>ZIP/OOXML · PDF CMap · 查重/AIGC/润色 · taskStore"]:::sub
+        end
     end
 
-    subgraph Cloud["微信云开发极简门禁（仅鉴权 · 不碰文件）"]
-        CF["cloudfunctions/certCore<br/>静默登录 · 解锁凭证签发/核销 · 广告事件埋点"]
+    subgraph Cloud["微信云开发极简门禁（仅鉴权与埋点 · 零文件落云）"]
+        CF["cloudfunctions/certCore<br/>silentLogin · rewardUnlock · verifyAccess · virtualPay · trackAdEvent"]:::cloud
+        DB[("CloudDB<br/>app_config · users · unlock_tokens · orders · ad_events")]:::cloud
     end
 
-    Main -. "ArrayBuffer 内存交付前校验" .-> CF
+    P1 --> C1
+    P1 --> E1 & E2
+    P1 --> S1 & S2 & S3
+    P1 -. "仅传递解锁凭证校验 (ArrayBuffer 原图驻留端侧内存)" .-> CF
+    CF --> DB
+```
+
+### 2. 预览态与交付态物理双缓冲防白嫖时序
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant User as 用户 (Canvas 交互)
+    participant Pipe as 端侧管线 (imagePipeline + watermarkGuard)
+    participant Gate as 解锁门禁 (unlockGate + adManager)
+    participant CF as 云函数 (certCore)
+
+    User->>Pipe: 选择照片 / 调整底色、正装与规格 (本地 0 请求)
+    Pipe-->>User: Canvas 像素层直接烤入满屏斜纹水印预览图
+    Note over Pipe: 无水印高清成品仅以 ArrayBuffer 驻留内存，绝不落盘预览
+    User->>Gate: 点击「保存无水印高清照」
+    Gate->>CF: 校验 VIP / 激励广告完成后签发并原子核销 unlock_token
+    CF-->>Gate: { allowed: true }
+    Gate->>Pipe: 释放内存 ArrayBuffer → 注入 300 DPI + 二分压 KB
+    Pipe-->>User: 写入本地相册 / 导出文件
 ```
 
 ---
