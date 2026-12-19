@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "达标预览与无损导出",
+  "usingComponents": {
+    "unlock-modal": "/components/unlock-modal/index",
+    "ad-banner-slot": "/components/ad-banner-slot/index",
+    "photo-processing": "/components/photo-processing/index"
+  }
+}

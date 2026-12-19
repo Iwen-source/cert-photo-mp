@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "多图压缩合并转PDF",
+  "usingComponents": {
+    "unlock-modal": "/components/unlock-modal/index"
+  }
+}

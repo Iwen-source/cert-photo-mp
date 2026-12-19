@@ -1,0 +1,123 @@
+.tab-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #E2E8F0;
+  padding: 6rpx;
+  border-radius: 18rpx;
+  margin-bottom: 24rpx;
+}
+.seg-item {
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #475569;
+  border-radius: 14rpx;
+}
+.seg-item.active {
+  background: #FFFFFF;
+  color: #1D4ED8;
+  font-weight: 800;
+  box-shadow: 0 4rpx 10rpx rgba(15, 23, 42, 0.06);
+}
+.sec-title {
+  font-size: 28rpx;
+  font-weight: 800;
+  margin-bottom: 18rpx;
+}
+.tpl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14rpx;
+  margin-bottom: 22rpx;
+}
+.tpl-chip {
+  padding: 18rpx 16rpx;
+  border-radius: 14rpx;
+  border: 2rpx solid var(--border);
+  text-align: center;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+.tpl-chip.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.dual-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+.upload-slot {
+  height: 240rpx;
+  background: #F8FAFC;
+  border: 2rpx dashed #94A3B8;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 24rpx;
+}
+.upload-slot.half {
+  height: 200rpx;
+}
+.slot-img {
+  width: 100%;
+  height: 100%;
+}
+.slot-placeholder {
+  font-size: 25rpx;
+  color: #64748B;
+  font-weight: 600;
+}
+.wm-label {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text-sub);
+  margin-bottom: 12rpx;
+}
+.wm-input {
+  height: 76rpx;
+  background: #F8FAFC;
+  border: 1rpx solid var(--border);
+  border-radius: 14rpx;
+  padding: 0 20rpx;
+  margin-bottom: 18rpx;
+}
+.wm-colors {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 26rpx;
+}
+.wc-pill {
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid var(--border);
+  font-size: 24rpx;
+}
+.wc-pill.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+.result-preview {
+  width: 100%;
+  border-radius: 14rpx;
+  border: 1rpx solid var(--border);
+  margin-bottom: 22rpx;
+}
+.export-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.hidden-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 300px;
+  height: 300px;
+}

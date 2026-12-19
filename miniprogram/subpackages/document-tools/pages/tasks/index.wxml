@@ -1,0 +1,63 @@
+<view class="prototype-page">
+  <view class="prototype-header">
+    <text class="prototype-eyebrow">本地任务记录</text>
+    <view class="prototype-title">文档任务中心</view>
+    <view class="prototype-description">所有转换与论文检测均保存在本机，可随时复查或导出。</view>
+  </view>
+
+  <view wx:if="{{tasks.length === 0}}" class="card tasks-empty">
+    <view class="empty-mark">
+      <image class="empty-icon" src="/assets/icons/pdf-doc.svg" mode="aspectFit" />
+    </view>
+    <view class="prototype-section-title">暂无文档处理任务</view>
+    <view class="prototype-description">完成 Word/PDF 互转、论文查重、AIGC 检测或润色后，任务会自动记录在这里。</view>
+    <button class="btn-primary prototype-button" bindtap="onGoDocuments">去文档工作台</button>
+  </view>
+
+  <block wx:else>
+    <view class="tasks-toolbar">
+      <view class="tasks-tabs">
+        <text
+          class="task-tab {{activeTab === 'all' ? 'active' : ''}}"
+          data-tab="all"
+          bindtap="onSwitchTab"
+        >全部 ({{tasks.length}})</text>
+        <text
+          class="task-tab {{activeTab === 'file' ? 'active' : ''}}"
+          data-tab="file"
+          bindtap="onSwitchTab"
+        >格式转换</text>
+        <text
+          class="task-tab {{activeTab === 'paper' ? 'active' : ''}}"
+          data-tab="paper"
+          bindtap="onSwitchTab"
+        >论文助手</text>
+      </view>
+      <text class="clear-link" bindtap="onClearAll">清空</text>
+    </view>
+
+    <view class="task-list">
+      <view wx:for="{{filteredTasks}}" wx:key="id" class="card task task-{{item.tone}}">
+        <view class="task-heading">
+          <view class="task-file">{{item.name}}</view>
+          <text class="status-chip {{item.tone}}-chip">{{item.status}}</text>
+        </view>
+        <view class="prototype-description">{{item.tool}} · {{item.timeText}}</view>
+        <view wx:if="{{item.detail}}" class="task-detail-text">{{item.detail}}</view>
+        <view class="task-actions">
+          <button
+            wx:if="{{item.tone === 'done' && item.result}}"
+            class="task-btn-primary"
+            data-id="{{item.id}}"
+            bindtap="onOpenTask"
+          >查看结果</button>
+          <button
+            class="task-btn-delete"
+            data-id="{{item.id}}"
+            bindtap="onDeleteTask"
+          >删除</button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

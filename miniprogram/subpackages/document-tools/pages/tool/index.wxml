@@ -1,0 +1,160 @@
+<view wx:if="{{tool}}" class="prototype-page {{tool.group === 'paper' ? 'paper-theme' : ''}}">
+  <!-- 顶部标题卡片 -->
+  <view class="prototype-header">
+    <view class="header-top-row">
+      <text class="prototype-eyebrow">本地离线 · {{tool.badge}}</text>
+      <text class="sample-pill" bindtap="onFillSample">一键体验</text>
+    </view>
+    <view class="prototype-title">{{tool.title}}</view>
+    <view class="prototype-description">{{tool.description}}</view>
+  </view>
+
+  <!-- 主输入卡片 -->
+  <view class="card">
+    <view class="section-header-row">
+      <view class="prototype-section-title">选择文档或输入内容</view>
+      <text wx:if="{{selectedFile || pastedText}}" class="clear-mini-btn" bindtap="onClearInput">清空</text>
+    </view>
+
+    <!-- 文件 / 粘贴双模式切换 -->
+    <view wx:if="{{supportsTextMode}}" class="mode-tabs">
+      <view
+        class="mode-tab {{inputMode === 'file' ? 'active' : ''}}"
+        data-mode="file"
+        bindtap="onSwitchInputMode"
+      >微信选文件</view>
+      <view
+        class="mode-tab {{inputMode === 'text' ? 'active' : ''}}"
+        data-mode="text"
+        bindtap="onSwitchInputMode"
+      >粘贴 / 编辑正文</view>
+    </view>
+
+    <!-- 文件模式 -->
+    <block wx:if="{{inputMode === 'file'}}">
+      <view class="input-preview {{selectedFile ? 'has-file' : ''}}" bindtap="onChooseFile">
+        <view class="input-file-mark">
+          <image class="input-file-icon" src="/assets/icons/pdf-doc.svg" mode="aspectFit" />
+          <text class="file-format">{{tool.format}}</text>
+        </view>
+        <view class="input-name">{{selectedFile ? selectedFile.name : ('点击选择 ' + tool.format + ' 文件')}}</view>
+        <view class="prototype-description">
+          {{selectedFile ? selectedFile.meta : '支持从微信聊天记录中选取，选中后自动本地解析预览'}}
+        </view>
+      </view>
+
+      <!-- 选完文件后的即时解析摘要预览 -->
+      <view wx:if="{{parsedPreview}}" class="parsed-preview-box">
+        <view class="parsed-preview-head">
+          <text class="parsed-badge">✓ 已解析</text>
+          <text class="parsed-stats">{{parsedPreview.stats}}</text>
+        </view>
+        <view wx:for="{{parsedPreview.lines}}" wx:key="index" class="parsed-line">{{item}}</view>
+      </view>
+    </block>
+
+    <!-- 文本粘贴模式 -->
+    <block wx:else>
+      <textarea
+        class="text-input-area"
+        maxlength="12000"
+        placeholder="请粘贴文档或论文正文，按换行自动识别标题与段落..."
+        value="{{pastedText}}"
+        bindinput="onTextInput"
+      />
+      <view class="quick-actions-row">
+        <text class="text-link-btn" bindtap="onPasteClipboard">读取剪贴板</text>
+        <text class="muted-count">{{pastedText.length}} 字</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- Word 转 PDF 专属：排版与输出设置 -->
+  <view wx:if="{{tool.id === 'word-to-pdf'}}" class="card">
+    <view class="section-header-row">
+      <view class="prototype-section-title">PDF 排版设置</view>
+      <text class="muted-count">A4 标准纵向</text>
+    </view>
+
+    <view class="option-row">
+      <text class="option-label">正文字号</text>
+      <view class="option-chips">
+        <text
+          wx:for="{{fontPresets}}"
+          wx:key="key"
+          class="option-chip {{pdfFontKey === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onPickFontPreset"
+        >{{item.label}}</text>
+      </view>
+    </view>
+
+    <view class="option-row">
+      <text class="option-label">页脚页码</text>
+      <view class="option-chips">
+        <text
+          class="option-chip {{pdfShowPageNo ? 'active' : ''}}"
+          data-val="1"
+          bindtap="onTogglePageNo"
+        >显示页码</text>
+        <text
+          class="option-chip {{!pdfShowPageNo ? 'active' : ''}}"
+          data-val="0"
+          bindtap="onTogglePageNo"
+        >隐藏页码</text>
+      </view>
+    </view>
+
+    <view class="option-row option-row-input">
+      <text class="option-label">输出文件名</text>
+      <input
+        class="option-input"
+        placeholder="留空则沿用原文档名称"
+        value="{{outputBaseName}}"
+        bindinput="onOutputNameInput"
+      />
+    </view>
+  </view>
+
+  <!-- 论文查重专属：可选对比参考稿 -->
+  <view wx:if="{{tool.id === 'similarity'}}" class="card">
+    <view class="section-header-row">
+      <view class="prototype-section-title">对比参考稿（可选）</view>
+      <text wx:if="{{refFile || refText}}" class="clear-mini-btn" bindtap="onClearRef">清空</text>
+    </view>
+    <view class="prototype-description">
+      留空时执行「全文内部自查 + 学术高频模板检测」；添加参考稿后执行逐段 5-gram 精准比对。
+    </view>
+    <textarea
+      class="text-input-area ref-textarea"
+      maxlength="8000"
+      placeholder="可选：粘贴参考文稿，或点下方按钮选择参考 .docx 文件"
+      value="{{refText}}"
+      bindinput="onRefTextInput"
+    />
+    <button class="btn-secondary prototype-button" bindtap="onChooseRefFile">
+      {{refFile ? '已选参考稿：' + refFile.name : '选择参考 .docx 文件（可选）'}}
+    </button>
+  </view>
+
+  <!-- 底部固定感主操作区 -->
+  <view class="action-bar-card">
+    <view class="action-hint-text">{{actionHint}}</view>
+    <button
+      class="btn-primary prototype-button action-main-btn"
+      loading="{{processing}}"
+      disabled="{{processing || !canRun}}"
+      bindtap="onStartProcess"
+    >
+      {{processing ? processingText : actionLabel}}
+    </button>
+  </view>
+
+  <!-- Word 转 PDF 离屏 A4 排版画布 -->
+  <canvas
+    wx:if="{{tool.id === 'word-to-pdf'}}"
+    id="docPdfCanvas"
+    type="2d"
+    class="offscreen-canvas"
+  />
+</view>

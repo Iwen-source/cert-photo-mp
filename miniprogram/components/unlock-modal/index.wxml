@@ -1,0 +1,39 @@
+<view wx:if="{{visible && !playingMockVideo}}" class="modal-mask" bindtap="onClose">
+  <view class="modal-box" catchtap="">
+    <view class="modal-title">解锁本次无水印原图导出</view>
+    <view class="modal-desc">照片像素、KB 体积与 300DPI 已处理达标。完整观看一段激励视频即可免费保存无水印成片或直发电脑。</view>
+    <view wx:if="{{abortTip}}" class="abort-tip">{{abortTip}}</view>
+    <button class="btn-primary" bindtap="onWatchAd">▶ 看视频免费解锁无水印导出</button>
+    <view wx:if="{{enablePay}}" class="pay-hint">免广告单次解锁 / 会员通道已预留</view>
+    <view class="modal-cancel" bindtap="onClose">暂不导出，返回预览</view>
+  </view>
+</view>
+
+<!-- 全屏可视化激励视频模拟播放器（未满500UV开通流量主前直观验证变现卡点） -->
+<view wx:if="{{visible && playingMockVideo}}" class="video-ad-fullscreen">
+  <view class="vad-topbar">
+    <view class="vad-pill">
+      <text wx:if="{{!canClaim}}">广告 · 还剩 {{remainSec}} 秒可解锁奖励</text>
+      <text wx:else class="vad-ok">✓ 已看完激励视频，点击右侧领取无水印原图</text>
+    </view>
+    <view class="vad-close-btn" bindtap="onCloseMockVideo">
+      {{canClaim ? '领取无水印导出 ×' : '提前关闭 ×'}}
+    </view>
+  </view>
+
+  <view class="vad-stage">
+    <view class="vad-ring">{{canClaim ? '✓' : remainSec + 's'}}</view>
+    <view class="vad-headline">微信流量主激励视频广告（开发模拟画面）</view>
+    <view class="vad-explain">
+      1. 小程序上线累计满 500 名独立访客后，在微信后台【流量主】创建激励视频广告位，将 ID 填入 config/adUnits.js，此处将自动播放腾讯官方 15~30 秒商业视频广告（单价最高，每次完播自动结算广告费）。
+    </view>
+    <view class="vad-explain">
+      2. 你现在可以点右上角测试：【倒计时结束前提前关闭】会严词拦截不给无水印图；【倒计时归零后关闭】立即核销通过并导出无水印原文件！
+    </view>
+  </view>
+
+  <view class="vad-bottom">
+    <view wx:if="{{canClaim}}" class="vad-claim-cta" bindtap="onCloseMockVideo">立即解锁并导出无水印文件</view>
+    <view class="vad-nofill-link" bindtap="onSimulateNoFill">[开发测试] 模拟 1004 无广告填充（每日最多放行1次兜底）</view>
+  </view>
+</view>

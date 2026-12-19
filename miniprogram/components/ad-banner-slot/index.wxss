@@ -1,0 +1,59 @@
+.banner-safe-wrap {
+  margin-top: 28rpx;
+  padding-top: 4rpx;
+}
+.mock-ad-card {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+  border: 2rpx dashed #CBD5E1;
+  border-radius: 20rpx;
+  padding: 20rpx 22rpx;
+}
+.mock-ad-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 10rpx;
+}
+.mock-ad-tag {
+  background: #E2E8F0;
+  color: #475569;
+  font-size: 19rpx;
+  font-weight: 700;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+.mock-ad-slot {
+  font-size: 21rpx;
+  color: #64748B;
+  font-weight: 600;
+}
+.mock-ad-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.mock-ad-copy {
+  flex: 1;
+}
+.mock-ad-title {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #1E293B;
+}
+.mock-ad-sub {
+  font-size: 20rpx;
+  color: #64748B;
+  margin-top: 4rpx;
+  line-height: 1.45;
+}
+.mock-ad-cta {
+  background: #EFF6FF;
+  color: #2563EB;
+  border: 1rpx solid #BFDBFE;
+  font-size: 22rpx;
+  font-weight: 700;
+  padding: 10rpx 18rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}

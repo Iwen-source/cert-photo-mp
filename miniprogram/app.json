@@ -1,0 +1,77 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/idphoto/index",
+    "pages/documents/index",
+    "pages/editor/index",
+    "pages/preview/index",
+    "pages/profile/index"
+  ],
+  "subpackages": [
+    {
+      "root": "subpackages/print-layout",
+      "name": "printLayout",
+      "pages": [
+        "pages/index/index"
+      ]
+    },
+    {
+      "root": "subpackages/doc-merge",
+      "name": "docMerge",
+      "pages": [
+        "pages/index/index"
+      ]
+    },
+    {
+      "root": "subpackages/document-tools",
+      "name": "documentTools",
+      "pages": [
+        "pages/tool/index",
+        "pages/result/index",
+        "pages/tasks/index"
+      ]
+    }
+  ],
+  "tabBar": {
+    "color": "#94A3B8",
+    "selectedColor": "#2563EB",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tabs/home.png",
+        "selectedIconPath": "assets/tabs/home-active.png"
+      },
+      {
+        "pagePath": "pages/idphoto/index",
+        "text": "寸照",
+        "iconPath": "assets/tabs/idphoto.png",
+        "selectedIconPath": "assets/tabs/idphoto-active.png"
+      },
+      {
+        "pagePath": "pages/documents/index",
+        "text": "文档",
+        "iconPath": "assets/tabs/documents.png",
+        "selectedIconPath": "assets/tabs/documents-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tabs/profile.png",
+        "selectedIconPath": "assets/tabs/profile-active.png"
+      }
+    ]
+  },
+  "window": {
+    "backgroundColor": "#F4F7FB",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "寸照改尺寸大小工具",
+    "navigationBarTextStyle": "black"
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

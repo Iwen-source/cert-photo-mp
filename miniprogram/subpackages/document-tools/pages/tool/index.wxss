@@ -1,0 +1,145 @@
+@import "../../prototype.wxss";
+
+.header-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.sample-pill {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: var(--prototype-accent);
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.clear-mini-btn {
+  color: #64748B;
+  font-size: 23rpx;
+  font-weight: 600;
+  padding: 4rpx 8rpx;
+}
+
+.parsed-preview-box {
+  margin-top: 16rpx;
+  padding: 18rpx;
+  border-radius: 16rpx;
+  background: #F8FAFC;
+  border: 1rpx solid #E2E8F0;
+}
+
+.parsed-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.parsed-badge {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: #DCFCE7;
+  color: #15803D;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.parsed-stats {
+  color: #475569;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.parsed-line {
+  font-size: 23rpx;
+  color: #334155;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parsed-line + .parsed-line {
+  margin-top: 4rpx;
+}
+
+/* Word 转 PDF 排版设置 */
+.option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 14rpx 0;
+}
+
+.option-row + .option-row {
+  border-top: 1rpx solid #F1F5F9;
+}
+
+.option-label {
+  flex-shrink: 0;
+  color: #334155;
+  font-size: 25rpx;
+  font-weight: 650;
+}
+
+.option-chips {
+  display: flex;
+  gap: 10rpx;
+}
+
+.option-chip {
+  padding: 8rpx 18rpx;
+  border-radius: 12rpx;
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 23rpx;
+  font-weight: 650;
+}
+
+.option-chip.active {
+  background: var(--prototype-tint);
+  color: var(--prototype-accent);
+  border: 1rpx solid var(--prototype-edge);
+}
+
+.option-row-input {
+  align-items: center;
+}
+
+.option-input {
+  flex: 1;
+  text-align: right;
+  font-size: 25rpx;
+  color: #0F172A;
+  padding: 6rpx 10rpx;
+  border-radius: 10rpx;
+  background: #F8FAFC;
+}
+
+.ref-textarea {
+  min-height: 150rpx;
+  margin-top: 14rpx;
+}
+
+.action-bar-card {
+  margin-top: 8rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E2E8F0;
+  box-shadow: 0 8rpx 22rpx rgba(15, 23, 42, 0.05);
+}
+
+.action-hint-text {
+  color: #64748B;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.action-main-btn {
+  margin-top: 14rpx;
+}

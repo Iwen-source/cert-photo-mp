@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "裁剪与大小设置",
+  "usingComponents": {
+    "photo-cropper": "/components/photo-cropper/index",
+    "photo-processing": "/components/photo-processing/index"
+  }
+}

@@ -1,0 +1,195 @@
+<view class="profile-page">
+  <!-- 顶部冰川蓝渐变账户头（无缝衔接顶部栏） -->
+  <view class="profile-hero">
+    <view class="account-row">
+      <view class="avatar-wrap">
+        <view class="avatar-ring">
+          <image class="avatar-svg" src="/assets/icons/user-bust-white.svg" mode="aspectFit" />
+        </view>
+        <view class="avatar-shield">✓</view>
+      </view>
+
+      <view class="account-info">
+        <view class="name-line">
+          <text class="user-title">用户{{shortId}}</text>
+          <text class="mode-tag">本地安全版</text>
+        </view>
+        <view class="uid-line">UID: {{fullUid}} · 照片离线零上传保护中</view>
+      </view>
+    </view>
+
+    <!-- 会员权益 -->
+    <view class="obsidian-vip-card" bindtap="onTapVipCard">
+      <view class="vip-glow"></view>
+      <view class="vip-top">
+        <view class="vip-brand">
+          <image class="crown-svg" src="/assets/icons/crown-gold.svg" mode="aspectFit" />
+          <text class="vip-heading">{{isVip ? '尊享免广告会员生效中' : '尊享无水印免广告权益'}}</text>
+        </view>
+        <view class="vip-cta-btn">{{isVip ? '已激活' : '查看权益 ›'}}</view>
+      </view>
+
+      <view class="vip-perks">
+        <text class="perk-item">✓ 免除全部广告</text>
+        <text class="perk-dot">·</text>
+        <text class="perk-item">✓ 无水印原图秒存</text>
+        <text class="perk-dot">·</text>
+        <text class="perk-item">✓ 原文件直发电脑</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主体分组卡片流 -->
+  <view class="profile-body">
+    <!-- 双工作区记录卡片 -->
+    <view class="record-grid">
+      <view
+        class="record-card {{activeFilterKind === 'IMAGE_TOOL' ? 'selected' : ''}}"
+        data-kind="IMAGE_TOOL"
+        bindtap="onTapRecordCard"
+      >
+        <view class="rec-medallion blue-bg">
+          <image class="rec-svg" src="/assets/icons/photo-tool.svg" mode="aspectFit" />
+        </view>
+        <view class="rec-copy">
+          <view class="rec-title">图片处理</view>
+          <view class="rec-sub">{{toolCount > 0 ? (toolCount + ' 条本地配方') : '去处理图片 ›'}}</view>
+        </view>
+      </view>
+
+      <view
+        class="record-card {{activeFilterKind === 'ID_PHOTO' ? 'selected' : ''}}"
+        data-kind="ID_PHOTO"
+        bindtap="onTapRecordCard"
+      >
+        <view class="rec-medallion rose-bg">
+          <image class="rec-svg" src="/assets/icons/id-badge.svg" mode="aspectFit" />
+        </view>
+        <view class="rec-copy">
+          <view class="rec-title">寸照制作</view>
+          <view class="rec-sub">{{idPhotoCount > 0 ? (idPhotoCount + ' 条本地配方') : '去制作寸照 ›'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最近本地达标配方一键复刻抽屉 -->
+    <view wx:if="{{historyList.length > 0}}" class="group-card history-card">
+      <view class="group-header">
+        <text class="group-title">最近达标规格配方</text>
+        <text class="group-hint">点击可套用到新照片</text>
+      </view>
+      <view
+        wx:for="{{historyList}}"
+        wx:key="id"
+        class="recipe-row"
+        data-id="{{item.id}}"
+        bindtap="onReplayRecipe"
+      >
+        <view class="recipe-main">
+          <view class="recipe-name">{{item.title}}</view>
+          <view class="recipe-meta">{{item.summary}}</view>
+        </view>
+        <view class="recipe-action">套用 ›</view>
+      </view>
+    </view>
+
+    <view class="group-card document-tasks-card">
+      <button class="cell-row btn-clean document-tasks-link" bindtap="onOpenDocumentTasks">
+        <view class="cell-left">
+          <view class="cell-icon-box bg-blue-soft">
+            <image class="cell-svg" src="/assets/icons/pdf-doc.svg" mode="aspectFit" />
+          </view>
+          <view class="document-tasks-caption">
+            <view class="cell-title">文档任务</view>
+            <view class="document-tasks-note">查看任务示例</view>
+          </view>
+        </view>
+        <text class="cell-chevron">›</text>
+      </button>
+    </view>
+
+    <!-- 分组卡片 1：实用指南与分享 -->
+    <view class="group-card">
+      <button class="cell-row btn-clean" open-type="share">
+        <view class="cell-left">
+          <view class="cell-icon-box bg-blue-soft">
+            <image class="cell-svg" src="/assets/icons/menu-share.svg" mode="aspectFit" />
+          </view>
+          <text class="cell-title">分享给好友</text>
+        </view>
+        <view class="cell-right">
+          <text class="cell-note">推荐给备考办证同学</text>
+          <text class="cell-chevron">›</text>
+        </view>
+      </button>
+
+      <view class="cell-divider"></view>
+
+      <view class="cell-row" bindtap="onShowTransferGuide">
+        <view class="cell-left">
+          <view class="cell-icon-box bg-indigo-soft">
+            <image class="cell-svg" src="/assets/icons/menu-pc-guide.svg" mode="aspectFit" />
+          </view>
+          <text class="cell-title">报名传图防微信压缩指南</text>
+        </view>
+        <view class="cell-right">
+          <text class="pill-must">必看</text>
+          <text class="cell-chevron">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分组卡片 2：隐私安全、缓存清理与客服 -->
+    <view class="group-card">
+      <view class="cell-row" bindtap="onShowPrivacy">
+        <view class="cell-left">
+          <view class="cell-icon-box bg-emerald-soft">
+            <image class="cell-svg" src="/assets/icons/menu-shield.svg" mode="aspectFit" />
+          </view>
+          <text class="cell-title">本地隐私安全承诺</text>
+        </view>
+        <view class="cell-right">
+          <text class="pill-safe">照片0上传</text>
+          <text class="cell-chevron">›</text>
+        </view>
+      </view>
+
+      <view class="cell-divider"></view>
+
+      <view class="cell-row" bindtap="onClearLocalCache">
+        <view class="cell-left">
+          <view class="cell-icon-box bg-amber-soft">
+            <image class="cell-svg" src="/assets/icons/menu-clean.svg" mode="aspectFit" />
+          </view>
+          <text class="cell-title">清理本地历史与临时缓存</text>
+        </view>
+        <view class="cell-right">
+          <text class="cell-note">释放沙盒空间</text>
+          <text class="cell-chevron">›</text>
+        </view>
+      </view>
+
+      <view class="cell-divider"></view>
+
+      <button class="cell-row btn-clean" open-type="contact">
+        <view class="cell-left">
+          <view class="cell-icon-box bg-sky-soft">
+            <image class="cell-svg" src="/assets/icons/menu-service.svg" mode="aspectFit" />
+          </view>
+          <text class="cell-title">联系客服与规格反馈</text>
+        </view>
+        <view class="cell-right">
+          <text class="cell-chevron">›</text>
+        </view>
+      </button>
+    </view>
+
+    <ad-banner-slot slotKey="bannerPreview" hiddenForVip="{{isVip}}" />
+
+    <!-- 底部端侧安全信任印记（消除底部空白割裂感） -->
+    <view class="trust-footer">
+      <view class="trust-line">端侧本地图像引擎 · 像素与文件头本机直出</view>
+      <view class="trust-sub">不存储、不上传任何个人证件影像数据</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的",
+  "navigationBarBackgroundColor": "#E8F1FF",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "ad-banner-slot": "/components/ad-banner-slot/index"
+  }
+}

@@ -1,0 +1,41 @@
+<view class="cropper-stage">
+  <view
+    class="cropper-viewport"
+    style="width: {{vpW}}px; height: {{vpH}}px; background: {{bgHex === 'transparent' ? '#1E293B' : bgHex}};"
+    catchtouchstart="onTouchStart"
+    catchtouchmove="onTouchMove"
+    catchtouchend="onTouchEnd"
+  >
+    <image
+      wx:if="{{imageSrc}}"
+      class="cropper-img"
+      src="{{imageSrc}}"
+      bindload="onImgLoad"
+      style="width: {{baseW * zoom}}px; height: {{baseH * zoom}}px; transform: translate({{offsetX}}px, {{offsetY}}px) rotate({{rotateDeg}}deg);"
+    />
+
+    <view wx:if="{{showPortraitGuide}}" class="head-guide-overlay">
+      <view class="guide-top-line">头顶参考线</view>
+      <view class="guide-oval"></view>
+      <view class="guide-shoulder"></view>
+    </view>
+    <view wx:else class="grid-guide-overlay">
+      <view class="grid-line-h h1"></view>
+      <view class="grid-line-h h2"></view>
+      <view class="grid-line-v v1"></view>
+      <view class="grid-line-v v2"></view>
+    </view>
+  </view>
+
+  <!-- 触控与模拟器双兼容精细操作栏 -->
+  <view class="cropper-toolbar">
+    <view class="ct-btn" bindtap="onRotate90">↻ 旋转90°</view>
+    <view class="ct-zoom-group">
+      <view class="ct-zbtn" data-delta="-0.2" bindtap="onStepZoom">－</view>
+      <text class="ct-zval">{{zoomText}}x</text>
+      <view class="ct-zbtn" data-delta="0.2" bindtap="onStepZoom">＋</view>
+    </view>
+    <view class="ct-btn" bindtap="onResetTransform">复位</view>
+  </view>
+  <view class="cropper-tip">单指拖拽构图 · 双指或点击＋/－缩放对齐</view>
+</view>

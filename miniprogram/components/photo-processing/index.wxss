@@ -1,0 +1,68 @@
+.process-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(15, 29, 52, 0.64);
+}
+
+.process-sheet {
+  width: 100%;
+  max-height: 90vh;
+  box-sizing: border-box;
+  padding: 28rpx 42rpx calc(26rpx + env(safe-area-inset-bottom));
+  border-radius: 32rpx 32rpx 0 0;
+  background: #f8fbff;
+  color: #182c48;
+}
+
+.process-heading { font-size: 34rpx; font-weight: 700; text-align: center; }
+
+.process-photo {
+  position: relative;
+  width: min(280rpx, 33vh);
+  height: min(340rpx, 36vh);
+  margin: 20rpx auto;
+  overflow: hidden;
+  border: 1rpx solid #d2dfef;
+  border-radius: 16rpx;
+  background: #eaf1fa;
+}
+
+.process-photo image { width: 100%; height: 100%; }
+
+.process-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52rpx;
+  border-bottom: 2rpx solid #478bff;
+  background: linear-gradient(transparent, rgba(58, 132, 255, 0.25));
+  animation: photo-light 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes photo-light {
+  from { top: -52rpx; }
+  to { top: 100%; }
+}
+
+.process-track, .process-row { display: flex; align-items: center; }
+.process-track { gap: 8rpx; margin-bottom: 14rpx; }
+.process-segment { flex: 1; height: 6rpx; border-radius: 6rpx; background: #dbe5f2; }
+.segment-done { background: #71a1ef; }
+.segment-active { background: #2267d6; }
+.process-row { gap: 12rpx; min-height: 44rpx; color: #61728b; font-size: 23rpx; }
+.process-current { color: #174c9d; font-weight: 700; }
+.process-dot {
+  display: grid;
+  place-items: center;
+  width: 25rpx;
+  height: 25rpx;
+  border: 2rpx solid #b3c4db;
+  border-radius: 50%;
+  font-size: 17rpx;
+}
+.process-current .process-dot { border-color: #2267d6; background: #e0edff; }
+.dot-done { border-color: transparent; color: #04715a; background: #dff5ee; }

@@ -1,0 +1,19 @@
+<view wx:if="{{!hiddenForVip && unitId}}" class="banner-safe-wrap">
+  <ad unit-id="{{unitId}}"></ad>
+</view>
+
+<view wx:elif="{{!hiddenForVip && showDevMock}}" class="banner-safe-wrap">
+  <view class="mock-ad-card">
+    <view class="mock-ad-top">
+      <text class="mock-ad-tag">广告预览</text>
+      <text class="mock-ad-slot">{{slotLabel}}</text>
+    </view>
+    <view class="mock-ad-body">
+      <view class="mock-ad-copy">
+        <view class="mock-ad-title">满 500 访客开通微信流量主后自动展示真实腾讯广告</view>
+        <view class="mock-ad-sub">按曝光与点击自动结算收益 · 提审前将 adUnits.js 中 useMockInDev 设为 false 即可隐藏占位</view>
+      </view>
+      <view class="mock-ad-cta">腾讯广告</view>
+    </view>
+  </view>
+</view>

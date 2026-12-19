@@ -1,0 +1,125 @@
+@import "../../prototype.wxss";
+
+.prototype-page .tasks-empty {
+  margin-top: 20rpx;
+  padding: 44rpx 28rpx 30rpx;
+  text-align: center;
+}
+
+.empty-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  height: 112rpx;
+  margin: 0 auto 20rpx;
+  border: 1rpx solid #BFDBFE;
+  border-radius: 28rpx;
+  background: linear-gradient(145deg, #EFF6FF, #DBEAFE);
+}
+
+.empty-icon {
+  width: 62rpx;
+  height: 62rpx;
+}
+
+.tasks-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 18rpx;
+}
+
+.tasks-tabs {
+  display: flex;
+  gap: 10rpx;
+}
+
+.task-tab {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E2E8F0;
+  color: #64748B;
+  font-size: 23rpx;
+  font-weight: 650;
+}
+
+.task-tab.active {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.clear-link {
+  color: #DC2626;
+  font-size: 24rpx;
+  font-weight: 650;
+  padding: 6rpx 8rpx;
+}
+
+.prototype-page .task {
+  margin-bottom: 16rpx;
+  padding: 20rpx 22rpx;
+  border-left: 6rpx solid var(--task-accent, #2563EB);
+}
+
+.task-done { --task-accent: #16A34A; }
+.task-failed { --task-accent: #DC2626; }
+
+.task-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.task-file {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 28rpx;
+  font-weight: 760;
+  color: #0F172A;
+}
+
+.task-detail-text {
+  margin-top: 6rpx;
+  color: #334155;
+  font-size: 23rpx;
+}
+
+.task-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #F1F5F9;
+}
+
+.task-btn-primary,
+.task-btn-delete {
+  margin: 0 !important;
+  padding: 8rpx 22rpx !important;
+  width: auto !important;
+  min-height: 0 !important;
+  line-height: 1.4 !important;
+  border-radius: 12rpx;
+  font-size: 23rpx;
+  font-weight: 650;
+}
+
+.task-btn-primary::after,
+.task-btn-delete::after { border: 0; }
+
+.task-btn-primary {
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.task-btn-delete {
+  background: #FEF2F2;
+  color: #B91C1C;
+}

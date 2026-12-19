@@ -1,0 +1,189 @@
+<view wx:if="{{result}}" class="prototype-page {{isPaper ? 'paper-theme' : ''}}">
+  <!-- 顶部结果头 -->
+  <view class="prototype-header">
+    <text class="prototype-eyebrow">{{isSample ? '示例结果' : '本地处理完成'}}</text>
+    <view class="prototype-title">
+      {{result.report || (result.output ? '文档转换成功' : '论文修改对照')}}
+    </view>
+    <view class="prototype-description">{{result.file}}</view>
+  </view>
+
+  <!-- 1. 格式转换结果 (Word 转 PDF / PDF 转 Word) -->
+  <block wx:if="{{result.kind === 'convert'}}">
+    <view class="card export-file">
+      <view class="export-file-mark">
+        <image class="export-file-icon" src="/assets/icons/pdf-doc.svg" mode="aspectFit" />
+      </view>
+      <view class="export-file-copy">
+        <view class="prototype-section-title">{{result.output}}</view>
+        <view class="prototype-description">{{result.meta}}</view>
+      </view>
+      <text class="status-chip done-chip">已生成</text>
+    </view>
+
+    <view class="card">
+      <view class="prototype-section-title">{{result.preview}}</view>
+
+      <!-- Word 转 PDF：展示真实 A4 渲染实景图（点击可全屏放大） -->
+      <view wx:if="{{result.previewImages && result.previewImages.length > 0}}" class="pdf-preview-strip">
+        <scroll-view scroll-x class="pdf-preview-scroll">
+          <view class="pdf-preview-row">
+            <view
+              wx:for="{{result.previewImages}}"
+              wx:key="*this"
+              class="pdf-thumb-card"
+              data-index="{{index}}"
+              bindtap="onPreviewRenderedPage"
+            >
+              <image class="pdf-thumb-img" src="{{item}}" mode="aspectFit" />
+              <text class="pdf-thumb-no">第 {{index + 1}} 页</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- PDF 转 Word 或无渲染图时：展示提取内容纸张预览 -->
+      <view wx:else class="paper-stage">
+        <view class="example-paper">
+          <view class="paper-title">{{result.pageTitle}}</view>
+          <view wx:for="{{result.pageLines}}" wx:key="index" class="paper-line">{{item}}</view>
+        </view>
+      </view>
+
+      <view class="prototype-description">{{result.note}}</view>
+
+      <button class="btn-primary prototype-button" bindtap="onShareOutputFile">
+        {{desktopExport ? ('另存为 ' + (result.fileType === 'pdf' ? 'PDF' : 'Word')) : ('通过微信发送 ' + (result.fileType === 'pdf' ? 'PDF' : 'Word'))}}
+      </button>
+      <view class="btn-row-2">
+        <button class="btn-secondary prototype-button" bindtap="onOpenOutputFile">打开预览文档</button>
+        <button
+          wx:if="{{result.fullText}}"
+          class="btn-secondary prototype-button"
+          bindtap="onCopyConvertedText"
+        >复制提取文本</button>
+        <button
+          wx:else
+          class="btn-secondary prototype-button"
+          bindtap="onGoTasks"
+        >查看任务记录</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 2. 论文查重 / AIGC 报告结果 -->
+  <block wx:elif="{{result.kind === 'report'}}">
+    <view class="card report-summary">
+      <view class="report-highlight">
+        <view class="report-metric-top">
+          <view class="report-metric-label">{{result.metricLabel}}</view>
+          <text wx:if="{{result.riskLevel}}" class="status-chip warning-chip">{{result.riskLevel}}</text>
+        </view>
+        <view class="report-metric">{{result.metricValue}}</view>
+      </view>
+      <view wx:for="{{result.details}}" wx:key="label" class="report-detail">
+        <text class="detail-label">{{item.label}}</text>
+        <text class="detail-value">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-header-row">
+        <view class="prototype-section-title">{{result.section}}</view>
+        <view class="filter-pills">
+          <text
+            class="filter-pill {{filterMode === 'all' ? 'active' : ''}}"
+            data-filter="all"
+            bindtap="onSwitchFilter"
+          >全部 ({{result.paragraphs.length}})</text>
+          <text
+            class="filter-pill {{filterMode === 'flagged' ? 'active' : ''}}"
+            data-filter="flagged"
+            bindtap="onSwitchFilter"
+          >重点关注</text>
+        </view>
+      </view>
+
+      <view wx:if="{{visibleParagraphs.length === 0}}" class="empty-filter-tip">
+        当前筛选下无异常段落，整体表现良好。
+      </view>
+
+      <view
+        wx:for="{{visibleParagraphs}}"
+        wx:key="id"
+        class="paragraph-card tone-{{item.tone || 'neutral'}}"
+      >
+        <view class="paragraph-heading">
+          <text>{{item.label}}</text>
+          <text class="status-chip {{item.tone === 'danger' ? 'danger-chip' : (item.tone === 'warning' ? 'warning-chip' : 'neutral-chip')}}">
+            {{item.tag}}
+          </text>
+        </view>
+        <view class="paragraph-text">{{item.text}}</view>
+        <view wx:if="{{item.source}}" class="paragraph-source">{{item.source}}</view>
+      </view>
+
+      <view class="prototype-description">{{result.note}}</view>
+
+      <button class="btn-primary prototype-button" bindtap="onExportReportDocx">
+        {{desktopExport ? '导出分析报告 (.docx)' : '生成并发送分析报告 (.docx)'}}
+      </button>
+      <button class="btn-secondary prototype-button" bindtap="onCopyReportSummary">
+        复制报告摘要
+      </button>
+    </view>
+  </block>
+
+  <!-- 3. 论文逐段修改建议结果 -->
+  <block wx:elif="{{result.kind === 'revision'}}">
+    <view class="card revision-summary-bar">
+      <view>
+        <view class="prototype-section-title">共 {{result.totalCount}} 段 · {{result.changedCount}} 处建议</view>
+        <view class="prototype-description">已接受 {{acceptedCount}} 段修改，其余保持原文</view>
+      </view>
+      <button class="mini-toggle-btn" bindtap="onToggleAllRevisions">
+        {{acceptedCount > 0 ? '全部撤销' : '全部接受'}}
+      </button>
+    </view>
+
+    <view wx:for="{{revisionItems}}" wx:key="id" class="card revision-item-card">
+      <view class="paragraph-heading">
+        <text class="prototype-section-title">{{item.label}}</text>
+        <text class="status-chip {{item.accepted ? 'done-chip' : (item.hasChange ? 'warning-chip' : 'neutral-chip')}}">
+          {{item.accepted ? '已接受修改' : (item.hasChange ? '待确认' : '无需修改')}}
+        </text>
+      </view>
+
+      <view class="diff-block diff-original">
+        <text class="diff-label">原文</text>
+        <view class="revision-text">{{item.original}}</view>
+      </view>
+
+      <view wx:if="{{item.hasChange}}" class="diff-block diff-suggested">
+        <text class="diff-label suggested-label">建议修改</text>
+        <view class="revision-text">{{item.suggested}}</view>
+        <view class="diff-reason">{{item.summary}}</view>
+      </view>
+      <view wx:else class="prototype-description">{{item.summary}}</view>
+
+      <button
+        wx:if="{{item.hasChange}}"
+        class="{{item.accepted ? 'btn-secondary' : 'btn-primary'}} prototype-button"
+        data-index="{{index}}"
+        bindtap="onToggleItemRevision"
+      >
+        {{item.accepted ? '撤销本段修改' : '接受本段修改'}}
+      </button>
+    </view>
+
+    <view class="card">
+      <view class="prototype-description">{{result.note}}</view>
+      <button class="btn-primary prototype-button" bindtap="onExportRevisedDocx">
+        {{desktopExport ? '导出修订后文档 (.docx)' : '生成并发送修订稿 (.docx)'}}
+      </button>
+      <button class="btn-secondary prototype-button" bindtap="onCopyRevisedText">
+        复制修订后全文
+      </button>
+    </view>
+  </block>
+</view>

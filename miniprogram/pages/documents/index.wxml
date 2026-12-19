@@ -1,0 +1,145 @@
+<view class="doc-page">
+  <!-- 顶部渐变工作台头图 -->
+  <view class="doc-hero">
+    <view class="doc-hero-glow"></view>
+    <view class="doc-hero-top">
+      <view class="doc-hero-copy">
+        <view class="doc-eyebrow">离线本地引擎 · 隐私零上传</view>
+        <view class="doc-hero-title">文档工作台</view>
+        <view class="doc-hero-sub">格式互转、论文自查与学术润色一站完成</view>
+      </view>
+      <view class="doc-hero-badge">
+        <image class="doc-hero-icon" src="/assets/icons/pdf-doc.svg" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="doc-hero-bar">
+      <view class="doc-stat-pills">
+        <text class="doc-stat-pill">6 项工具全可用</text>
+        <text class="doc-stat-pill">支持 .docx / .pdf</text>
+      </view>
+      <button class="doc-task-pill" hover-class="doc-task-pill-hover" bindtap="onOpenTasks">
+        <text>任务记录{{taskCount > 0 ? ' (' + taskCount + ')' : ''}}</text>
+        <text class="doc-pill-arrow">›</text>
+      </button>
+    </view>
+  </view>
+
+  <view class="doc-body">
+    <!-- 分组一：文件格式转换 -->
+    <view class="sec-head">
+      <view class="sec-title-wrap">
+        <view class="sec-bar-accent blue-accent"></view>
+        <text class="sec-title">文件转换</text>
+      </view>
+      <text class="sec-caption">本地生成 · 直接转发/保存</text>
+    </view>
+
+    <!-- 特色横幅：多图转 PDF -->
+    <button
+      class="featured-card"
+      hover-class="card-pressed"
+      data-type="{{featuredTool.id}}"
+      bindtap="onOpenTool"
+    >
+      <view class="featured-icon-box">
+        <image class="featured-svg" src="/assets/icons/photo-tool.svg" mode="aspectFit" />
+      </view>
+      <view class="featured-copy">
+        <view class="featured-title-row">
+          <text class="featured-title">{{featuredTool.title}}</text>
+          <text class="badge-emerald">{{featuredTool.badge}}</text>
+        </view>
+        <view class="featured-desc">{{featuredTool.description}}</view>
+      </view>
+      <text class="row-arrow">›</text>
+    </button>
+
+    <!-- 双列卡片：Word 转 PDF / PDF 转 Word -->
+    <view class="convert-grid">
+      <button
+        wx:for="{{convertTools}}"
+        wx:key="id"
+        class="convert-tile tile-{{item.accent}}"
+        hover-class="card-pressed"
+        data-type="{{item.id}}"
+        bindtap="onOpenTool"
+      >
+        <view class="tile-top">
+          <view class="tile-badge-icon icon-{{item.accent}}">{{item.icon}}</view>
+          <text class="tile-format-tag">{{item.format}}</text>
+        </view>
+        <view class="tile-title">{{item.title}}</view>
+        <view class="tile-desc">{{item.description}}</view>
+        <view class="tile-foot">
+          <text class="tile-cta">{{item.badge}}</text>
+          <text class="tile-arrow">→</text>
+        </view>
+      </button>
+    </view>
+
+    <!-- 分组二：论文检测与修改 -->
+    <view class="sec-head sec-head-gap">
+      <view class="sec-title-wrap">
+        <view class="sec-bar-accent purple-accent"></view>
+        <text class="sec-title">论文检测与润色</text>
+      </view>
+      <text class="sec-caption">支持上传 .docx 或直接粘贴正文</text>
+    </view>
+
+    <view class="paper-card-group">
+      <button
+        wx:for="{{paperTools}}"
+        wx:key="id"
+        class="paper-row"
+        hover-class="paper-row-pressed"
+        data-type="{{item.id}}"
+        bindtap="onOpenTool"
+      >
+        <view class="paper-icon icon-{{item.accent}}">{{item.icon}}</view>
+        <view class="paper-copy">
+          <view class="paper-name-row">
+            <text class="paper-name">{{item.title}}</text>
+            <text class="paper-badge badge-{{item.accent}}">{{item.badge}}</text>
+          </view>
+          <view class="paper-desc">{{item.description}}</view>
+        </view>
+        <text class="row-arrow">›</text>
+      </button>
+    </view>
+
+    <!-- 最近处理记录预览 -->
+    <view class="sec-head sec-head-gap">
+      <view class="sec-title-wrap">
+        <view class="sec-bar-accent slate-accent"></view>
+        <text class="sec-title">最近处理</text>
+      </view>
+      <button class="sec-link-btn" bindtap="onOpenTasks">全部记录 ›</button>
+    </view>
+
+    <view wx:if="{{recentTasks.length > 0}}" class="recent-card">
+      <button
+        wx:for="{{recentTasks}}"
+        wx:key="id"
+        class="recent-row"
+        hover-class="paper-row-pressed"
+        data-id="{{item.id}}"
+        bindtap="onOpenTaskResult"
+      >
+        <view class="recent-main">
+          <view class="recent-name">{{item.name}}</view>
+          <view class="recent-meta">{{item.tool}} · {{item.timeText}}</view>
+        </view>
+        <text class="recent-status status-{{item.tone}}">{{item.status}}</text>
+      </button>
+    </view>
+
+    <view wx:else class="recent-empty" bindtap="onOpenTasks">
+      <view class="recent-empty-copy">
+        <view class="recent-empty-title">暂无文档处理记录</view>
+        <view class="recent-empty-sub">完成格式转换或论文分析后，可随时在此复查与导出</view>
+      </view>
+      <text class="row-arrow">›</text>
+    </view>
+  </view>
+</view>

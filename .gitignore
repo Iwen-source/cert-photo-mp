@@ -1,0 +1,19 @@
+# WeChat DevTools local private config
+project.private.config.json
+
+# Dependencies
+node_modules/
+cloudfunctions/*/node_modules/
+miniprogram/miniprogram_npm/
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+docs/phone_preview_qr.png

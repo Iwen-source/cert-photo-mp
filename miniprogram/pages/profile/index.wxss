@@ -1,0 +1,379 @@
+.profile-page {
+  min-height: 100vh;
+  background: #F4F7FC;
+  padding-bottom: calc(36rpx + env(safe-area-inset-bottom));
+}
+
+/* 顶部冰川蓝账户头 */
+.profile-hero {
+  background: linear-gradient(180deg, #E9F2FF 0%, #F4F7FC 100%);
+  padding: 24rpx 28rpx 0;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 0 6rpx;
+  margin-bottom: 22rpx;
+}
+.avatar-wrap {
+  position: relative;
+  width: 116rpx;
+  height: 116rpx;
+  flex-shrink: 0;
+}
+.avatar-ring {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #3B82F6 0%, #1D4ED8 100%);
+  border: 5rpx solid #FFFFFF;
+  box-shadow: 0 8rpx 22rpx rgba(37, 99, 235, 0.22);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+.avatar-svg {
+  width: 86rpx;
+  height: 86rpx;
+}
+.avatar-shield {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 32rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #10B981;
+  border: 3rpx solid #FFFFFF;
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.account-info {
+  flex: 1;
+  min-width: 0;
+}
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.user-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+}
+.mode-tag {
+  background: rgba(37, 99, 235, 0.1);
+  color: #1D4ED8;
+  border: 1rpx solid rgba(37, 99, 235, 0.2);
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 3rpx 14rpx;
+  border-radius: 999rpx;
+}
+.uid-line {
+  font-size: 23rpx;
+  color: #64748B;
+  margin-top: 8rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.obsidian-vip-card {
+  position: relative;
+  background: linear-gradient(135deg, #18315D, #275298);
+  border: 1rpx solid #2D5699;
+  border-radius: 26rpx;
+  padding: 28rpx 28rpx 24rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 20rpx rgba(24, 58, 112, .14);
+}
+.vip-glow {
+  position: absolute;
+  right: -30rpx;
+  top: -40rpx;
+  width: 220rpx;
+  height: 220rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(183, 213, 255, .21) 0%, rgba(183, 213, 255, 0) 72%);
+  pointer-events: none;
+}
+.vip-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.vip-brand {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.crown-svg {
+  width: 38rpx;
+  height: 38rpx;
+  flex-shrink: 0;
+}
+.vip-heading {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: 0.5rpx;
+}
+.vip-cta-btn {
+  background: #FFFFFF;
+  color: #204C92;
+  font-size: 23rpx;
+  font-weight: 800;
+  padding: 8rpx 17rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+.vip-perks {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, .22);
+  flex-wrap: wrap;
+}
+.perk-item {
+  font-size: 22rpx;
+  color: #E0EDFF;
+}
+.perk-dot {
+  color: #B9CAEA;
+}
+
+/* 主体分组卡片容器 */
+.profile-body {
+  padding: 22rpx 28rpx 0;
+}
+
+/* 双工作区记录卡片 */
+.record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18rpx;
+  margin-bottom: 22rpx;
+}
+.record-card {
+  background: #FFFFFF;
+  border: 1rpx solid #DFE7F3;
+  border-radius: 20rpx;
+  padding: 18rpx;
+  display: flex;
+  align-items: center;
+  gap: 13rpx;
+  box-shadow: 0 6rpx 18rpx rgba(15, 23, 42, 0.03);
+}
+.record-card.selected {
+  border-color: #2563EB;
+  background: #F8FAFF;
+}
+.rec-medallion {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.blue-bg { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); }
+.rose-bg { background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%); }
+.rec-svg {
+  width: 44rpx;
+  height: 44rpx;
+}
+.rec-copy {
+  flex: 1;
+  min-width: 0;
+}
+.rec-title {
+  font-size: 29rpx;
+  font-weight: 800;
+  color: #0F172A;
+}
+.rec-sub {
+  font-size: 22rpx;
+  color: #64748B;
+  margin-top: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 通用白底分组卡片 */
+.group-card {
+  background: #FFFFFF;
+  border: 1rpx solid rgba(226, 232, 240, 0.9);
+  border-radius: 24rpx;
+  padding: 0 24rpx;
+  margin-bottom: 22rpx;
+  box-shadow: 0 6rpx 18rpx rgba(15, 23, 42, 0.03);
+}
+
+.history-card {
+  padding: 22rpx 24rpx 12rpx;
+}
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+.group-title {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #0F172A;
+}
+.group-hint {
+  font-size: 22rpx;
+  color: #64748B;
+}
+.recipe-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-top: 1rpx solid #F1F5F9;
+}
+.recipe-name {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #1E293B;
+}
+.recipe-meta {
+  font-size: 22rpx;
+  color: #64748B;
+  margin-top: 4rpx;
+  font-variant-numeric: tabular-nums;
+}
+.recipe-action {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-size: 23rpx;
+  font-weight: 700;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+}
+
+/* 精致带图标菜单行 */
+.cell-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 108rpx;
+  background: transparent;
+  padding: 0;
+}
+.btn-clean {
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0;
+  font-weight: normal;
+  line-height: 1.4;
+}
+.btn-clean::after {
+  border: none;
+}
+.document-tasks-card {
+  border-color: #CDDBF3;
+  background: linear-gradient(115deg, #EAF2FF, #FBFDFF);
+}
+.document-tasks-link { max-width: none; }
+.document-tasks-note { margin-top: 4rpx; color: #50637E; font-size: 22rpx; }
+.cell-divider {
+  height: 1rpx;
+  background: #F1F5F9;
+  margin-left: 82rpx;
+}
+.cell-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+.cell-icon-box {
+  width: 62rpx;
+  height: 62rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bg-blue-soft { background: #EFF6FF; }
+.bg-indigo-soft { background: #EEF2FF; }
+.bg-emerald-soft { background: #ECFDF5; }
+.bg-amber-soft { background: #FFFBEB; }
+.bg-sky-soft { background: #F0F9FF; }
+.cell-svg {
+  width: 34rpx;
+  height: 34rpx;
+}
+.cell-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.cell-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.cell-note {
+  font-size: 23rpx;
+  color: #94A3B8;
+}
+.pill-must {
+  background: #EEF2FF;
+  color: #4F46E5;
+  font-size: 21rpx;
+  font-weight: 700;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+}
+.pill-safe {
+  background: #ECFDF5;
+  color: #059669;
+  font-size: 21rpx;
+  font-weight: 700;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+}
+.cell-chevron {
+  font-size: 32rpx;
+  color: #CBD5E1;
+  font-weight: 600;
+}
+
+/* 底部端侧安全印记 */
+.trust-footer {
+  margin-top: 36rpx;
+  text-align: center;
+  padding-bottom: 12rpx;
+}
+.trust-line {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #94A3B8;
+}
+.trust-sub {
+  font-size: 21rpx;
+  color: #CBD5E1;
+  margin-top: 6rpx;
+}

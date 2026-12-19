@@ -1,0 +1,138 @@
+<view class="home-wrap">
+  <view class="hero-header">
+    <view class="hero-copy">
+      <view class="hero-title">轻准寸照</view>
+      <view class="hero-sub">证件照、报名图片与文档工具</view>
+      <view class="hero-actions">
+        <button class="hero-cta" bindtap="onGoIdPhotoTab">制作证件照</button>
+      </view>
+    </view>
+    <view class="hero-art">
+      <view class="art-card-back"></view>
+      <view class="art-card-front">
+        <image class="hero-portrait" src="/assets/icons/portrait-frame.svg" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <view class="body-pad">
+    <view class="smart-box">
+      <view class="smart-head" bindtap="onToggleParser">
+        <view class="smart-title-row">
+          <image class="smart-icon" src="/assets/icons/search.svg" mode="aspectFit" />
+          <text class="smart-title">识别报名要求</text>
+        </view>
+        <text class="smart-arrow">{{showParserBox ? '收起 ▲' : '展开 ▼'}}</text>
+      </view>
+
+      <view wx:if="{{showParserBox}}" class="smart-body">
+        <textarea
+          class="smart-textarea"
+          maxlength="240"
+          placeholder="例如：近期免冠白底照，JPG格式，295*413像素，20KB-40KB，300dpi"
+          value="{{reqText}}"
+          bindinput="onReqInput"
+        />
+        <view class="smart-quick-row">
+          <view class="mini-link" bindtap="onPasteFromClipboard">读取剪贴板</view>
+          <view class="mini-link" bindtap="onFillSampleReq">填入典型报名示例</view>
+        </view>
+        <view wx:if="{{parsedReq}}" class="parsed-result">
+          <view class="parsed-tags">
+            <text wx:for="{{parsedReq.matchedTags}}" wx:key="*this" class="parsed-tag">✓ {{item}}</text>
+          </view>
+          <button class="btn-primary smart-go-btn" bindtap="onLaunchWithParsedReq">按识别参数选照片一键达标</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="sec-bar"><text class="sec-heading">图片工具</text></view>
+    <view class="onekey-banner" data-mode="ALL_IN_ONE" bindtap="onOpenToolMode">
+      <view class="onekey-icon-wrap">
+        <image class="onekey-icon" src="/assets/icons/photo-tool.svg" mode="aspectFit" />
+      </view>
+      <view class="onekey-left">
+        <view class="onekey-title">图片一键处理</view>
+        <view class="onekey-desc">支持同时改尺寸、改格式、精准锁 KB 大小</view>
+      </view>
+      <text class="onekey-arrow">›</text>
+    </view>
+
+    <view class="tool-grid-4">
+      <view class="tool-tile tile-size" data-mode="COMPRESS_KB" bindtap="onOpenToolMode">
+        <view class="tile-title">图片压缩大小</view>
+        <view class="tile-sub">双向精准卡 KB 区间</view>
+        <text class="tile-mark">KB</text>
+      </view>
+
+      <view class="tool-tile tile-pixels" data-mode="RESIZE_PX" bindtap="onOpenToolMode">
+        <view class="tile-title">图片修改尺寸</view>
+        <view class="tile-sub">任意像素宽高裁剪</view>
+        <text class="tile-mark">PX</text>
+      </view>
+
+      <view class="tool-tile tile-format" data-mode="FORMAT_DPI" bindtap="onOpenToolMode">
+        <view class="tile-title">图片转格式</view>
+        <view class="tile-sub">JPG / PNG</view>
+        <text class="tile-mark">JPG</text>
+      </view>
+
+      <view class="tool-tile tile-dpi" bindtap="onOpenDpiLayoutMenu">
+        <view class="tile-title">改分辨率/拼版</view>
+        <view class="tile-sub">300DPI修改 · A4水印</view>
+        <text class="tile-mark">DPI</text>
+      </view>
+    </view>
+
+    <view class="sec-bar">
+      <text class="sec-heading">文档工具</text>
+      <button class="home-text-button" bindtap="onGoDocuments">全部文档工具 ›</button>
+    </view>
+    <view class="home-document-grid">
+      <button class="home-document-link" data-type="word-to-pdf" bindtap="onOpenDocumentTool">
+        <image class="home-document-icon" src="/assets/icons/pdf-doc.svg" mode="aspectFit" />
+        <view class="home-document-label">
+          <view>Word 转 PDF</view>
+          <text>本地转换</text>
+        </view>
+      </button>
+      <button class="home-document-link" data-type="images-to-pdf" bindtap="onOpenDocumentTool">
+        <image class="home-document-icon" src="/assets/icons/photo-tool.svg" mode="aspectFit" />
+        <view class="home-document-label">
+          <view>多图转 PDF</view>
+          <text>本地处理</text>
+        </view>
+      </button>
+    </view>
+
+    <view class="sec-bar">
+      <text class="sec-heading">常用寸照</text>
+      <view class="sec-more" bindtap="onGoIdPhotoTab">查看更多 ›</view>
+    </view>
+
+    <view class="id-grid-2">
+      <view
+        wx:for="{{quickSpecs}}"
+        wx:key="id"
+        class="id-card"
+        data-id="{{item.id}}"
+        bindtap="onTapQuickSpec"
+      >
+        <view class="id-card-info">
+          <view class="id-card-name">{{item.name}}</view>
+          <view class="id-card-px">像素：{{item.widthPx}}×{{item.heightPx}}px</view>
+          <view class="id-card-tags">
+            <text class="id-mini-tag">排版</text>
+            <text class="id-mini-tag">电子照</text>
+          </view>
+        </view>
+        <view class="id-silhouette">
+          <view class="sil-h"></view>
+          <view class="sil-b"></view>
+        </view>
+      </view>
+    </view>
+
+    <ad-banner-slot slotKey="bannerHome" hiddenForVip="{{isVip}}" />
+  </view>
+</view>

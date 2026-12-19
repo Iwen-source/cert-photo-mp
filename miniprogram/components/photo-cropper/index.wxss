@@ -1,0 +1,119 @@
+.cropper-stage {
+  background: #0F172A;
+  border-radius: 24rpx;
+  padding: 24rpx 20rpx 20rpx;
+  color: #CBD5E1;
+}
+.cropper-viewport {
+  position: relative;
+  margin: 0 auto;
+  border: 3rpx solid rgba(255, 255, 255, 0.9);
+  border-radius: 10rpx;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.35);
+}
+.cropper-img {
+  flex-shrink: 0;
+  will-change: transform;
+}
+.head-guide-overlay, .grid-guide-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.guide-top-line {
+  margin-top: 10%;
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(15, 23, 42, 0.52);
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+}
+.guide-oval {
+  margin-top: 5%;
+  width: 48%;
+  height: 44%;
+  border: 2rpx dashed rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+}
+.guide-shoulder {
+  margin-top: 3%;
+  width: 82%;
+  height: 24%;
+  border-top: 2rpx dashed rgba(255, 255, 255, 0.68);
+  border-left: 2rpx dashed rgba(255, 255, 255, 0.68);
+  border-right: 2rpx dashed rgba(255, 255, 255, 0.68);
+  border-top-left-radius: 120rpx;
+  border-top-right-radius: 120rpx;
+}
+.grid-line-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1rpx;
+  background: rgba(255, 255, 255, 0.32);
+}
+.h1 { top: 33.33%; }
+.h2 { top: 66.66%; }
+.grid-line-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1rpx;
+  background: rgba(255, 255, 255, 0.32);
+}
+.v1 { left: 33.33%; }
+.v2 { left: 66.66%; }
+
+.cropper-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding: 0 12rpx;
+}
+.ct-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #E2E8F0;
+  font-size: 23rpx;
+  font-weight: 600;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+}
+.ct-zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999rpx;
+  padding: 6rpx 12rpx;
+}
+.ct-zbtn {
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 42rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.ct-zval {
+  font-size: 23rpx;
+  color: #F8FAFC;
+  min-width: 60rpx;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cropper-tip {
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #94A3B8;
+}

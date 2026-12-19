@@ -1,0 +1,18 @@
+<view wx:if="{{visible}}" class="process-backdrop" catchtouchmove="blockSwipe">
+  <view class="process-sheet" aria-role="status">
+    <view class="process-heading">{{heading}}</view>
+    <view class="process-photo">
+      <image src="{{photo}}" mode="aspectFit" />
+      <view class="process-light"></view>
+    </view>
+    <view class="process-track">
+      <view wx:for="{{steps}}" wx:key="*this" class="process-segment {{index < active ? 'segment-done' : index === active ? 'segment-active' : ''}}"></view>
+    </view>
+    <view class="process-steps">
+      <view wx:for="{{steps}}" wx:key="*this" class="process-row {{index === active ? 'process-current' : ''}}">
+        <view class="process-dot {{index < active ? 'dot-done' : ''}}">{{index < active ? '✓' : ''}}</view>
+        <text>{{item}}{{index === active ? ' · 进行中' : ''}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "certCore",
+  "version": "1.0.0",
+  "description": "寸照改尺寸大小工具 - 单云函数聚合路由（省冷启动与配额，零用户图片上传）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.4.0"
+  }
+}

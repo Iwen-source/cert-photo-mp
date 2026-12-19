@@ -1,0 +1,137 @@
+<view class="page-shell {{portrait ? 'portrait-result' : ''}}" wx:if="{{session}}">
+  <view class="card preview-box">
+    <view wx:if="{{portrait}}" class="result-top">
+      <view class="result-name">{{session.specSnapshot.name}}</view>
+      <button class="result-text-btn" bindtap="onBackToEditor">返回裁剪</button>
+    </view>
+    <view wx:if="{{portrait}}" class="output-tabs">
+      <button class="{{viewTab === 'photo' ? 'output-tab-current' : ''}}" data-tab="photo" bindtap="onViewTab">电子照</button>
+      <button class="{{viewTab === 'print' ? 'output-tab-current' : ''}}" data-tab="print" bindtap="onViewTab">六寸排版</button>
+    </view>
+    <block wx:if="{{portrait && viewTab === 'print'}}">
+      <view wx:if="{{printPreview}}" class="print-stage">
+        <view class="print-paper {{printPreview.landscape ? '' : 'print-paper-portrait'}}" style="aspect-ratio: {{100 / printPreview.heightPct}};">
+          <image wx:for="{{printPreview.slots}}" wx:key="id" src="{{session.watermarkPreviewPath}}" mode="scaleToFill" style="left:{{item.x}}%;top:{{item.y}}%;width:{{item.w}}%;height:{{item.h}}%;" />
+        </view>
+        <view class="print-option-note">{{printPreview.label}} · 300 DPI</view>
+      </view>
+      <view wx:else class="print-stage print-option-note">当前尺寸可进入排版工具选择冲印规格。</view>
+    </block>
+    <block wx:else>
+      <view class="preview-frame" bindtap="onPreviewZoom">
+        <image class="preview-img {{zoomed ? 'preview-img-zoomed' : ''}}" src="{{showingSource ? session.sourcePreviewPath : session.watermarkPreviewPath}}" mode="aspectFit" />
+        <view wx:if="{{!portrait}}" class="skele-wm-tag">水印仅显示在预览中</view>
+      </view>
+      <view wx:if="{{portrait}}" class="preview-controls">
+        <view class="compare-switch">
+          <button class="{{!showingSource ? 'compare-active' : ''}}" data-view="result" bindtap="onCompare">成品</button>
+          <button class="{{showingSource ? 'compare-active' : ''}}" data-view="source" bindtap="onCompare">原图</button>
+        </view>
+        <button class="result-text-btn zoom-btn" bindtap="onToggleZoom">{{zoomed ? '恢复全图' : '放大检查'}}</button>
+      </view>
+      <view wx:if="{{portrait}}" class="outfit-panel">
+        <view class="outfit-heading">
+          <text>正装款式</text>
+          <text wx:if="{{autoOutfitGroup}}">已推荐{{outfitGroup === 'women' ? '女款' : '男款'}}</text>
+          <text wx:elif="{{!outfitGroup}}">选择款式分类</text>
+        </view>
+        <view class="outfit-groups">
+          <button class="outfit-group {{outfitGroup === 'women' ? 'outfit-group-active' : ''}}" data-group="women"
+            disabled="{{changingBgLabel || exporting || openingLayout}}" bindtap="onOutfitGroup">女款</button>
+          <button class="outfit-group {{outfitGroup === 'men' ? 'outfit-group-active' : ''}}" data-group="men"
+            disabled="{{changingBgLabel || exporting || openingLayout}}" bindtap="onOutfitGroup">男款</button>
+        </view>
+        <scroll-view class="outfit-scroll" scroll-x enable-flex>
+          <view class="outfit-options">
+            <button wx:for="{{outfitStyles}}" wx:key="id" class="outfit-option {{activeOutfitId === item.id ? 'outfit-selected' : ''}}"
+              data-outfit="{{item.id}}" disabled="{{changingBgLabel || exporting || openingLayout}}" bindtap="onChangeOutfit">
+              <image class="outfit-sample" src="{{item.thumbnail || session.sourcePreviewPath}}" mode="aspectFit" />
+              <text>{{item.name}}</text>
+            </button>
+          </view>
+        </scroll-view>
+        <view wx:if="{{outfitTip}}" class="outfit-tip" role="status">{{outfitTip}}</view>
+      </view>
+    </block>
+  </view>
+  <photo-processing visible="{{changingBgLabel !== ''}}" photo="{{session.sourcePreviewPath}}" heading="{{processingTitle}}" steps="{{processingSteps}}" active="{{processingStep}}" />
+
+  <view wx:if="{{portrait}}" class="card result-color-card">
+    <view class="result-section-title">换底色</view>
+    <view class="result-colors">
+      <button
+        wx:for="{{bgColors}}"
+        wx:key="key"
+        class="result-color {{activeBgKey === item.key ? 'color-active' : ''}}"
+        data-key="{{item.key}}"
+        disabled="{{changingBgLabel || exporting || openingLayout}}"
+        bindtap="onChangeBg"
+      >
+        <view class="result-color-dot {{item.key === 'KEEP' ? 'color-original' : ''}}" style="background-color: {{item.hex}};"></view>
+        <text>{{item.key === 'KEEP' ? '原底' : item.label}}</text>
+      </button>
+    </view>
+  </view>
+
+  <view class="card checkup-card">
+    <view class="checkup-head">
+      <text class="checkup-title">文件规格</text>
+      <text class="checkup-pass {{allPassed ? '' : 'needs-check'}}">{{allPassed ? '符合设置' : '请核对参数'}}</text>
+    </view>
+    <view class="check-list">
+      <view wx:for="{{checkItems}}" wx:key="label" class="check-row">
+        <text class="check-lbl {{item.pass ? '' : 'check-warning'}}">{{item.label}}</text>
+        <text class="check-val">{{item.value}}</text>
+      </view>
+      <view wx:if="{{session.meta.format === 'png' && session.meta.actualBytes > session.meta.maxKB * 1024}}" class="check-row">
+        <text class="check-lbl">要缩小文件，可返回选择 JPG。</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{portrait && viewTab === 'photo'}}" class="card batch-option">
+    <button class="batch-toggle" bindtap="onToggleBatch" aria-expanded="{{showBatch}}">
+      <text class="result-section-title">保存多种底色</text>
+      <text>{{showBatch ? '收起 ↑' : '选择底色 ›'}}</text>
+    </button>
+    <view wx:if="{{showBatch}}" class="batch-body">
+      <checkbox-group class="batch-colors" bindchange="onBatchKeys">
+        <label wx:for="{{bgColors}}" wx:key="key" class="batch-color">
+          <checkbox value="{{item.key}}" checked="{{batchChecks[item.key]}}" disabled="{{exporting}}" color="#2563EB" />{{item.label}}
+        </label>
+      </checkbox-group>
+      <view class="print-option-note">同一构图导出。所选底色打包成一个 ZIP 文件。</view>
+      <button class="btn-secondary batch-save" data-channel="BATCH" disabled="{{changingBgLabel || exporting || openingLayout}}" bindtap="onRequestExport">{{batchStatus || '保存多底色 ZIP'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{portrait}}" class="result-save-bar">
+    <button wx:if="{{viewTab === 'print'}}" class="btn-primary" disabled="{{changingBgLabel || exporting || openingLayout}}" loading="{{openingLayout}}" bindtap="onGoSixInchPrint">{{printPreview ? '打开排版并保存' : '选择冲印规格'}}</button>
+    <block wx:else>
+      <button wx:if="{{!desktopExport}}" class="result-text-btn share-btn" data-channel="PC_FILE" disabled="{{changingBgLabel || exporting || openingLayout}}" bindtap="onRequestExport">发送原文件</button>
+      <button class="btn-primary result-save" data-channel="{{desktopExport ? 'PC_FILE' : 'ALBUM'}}" disabled="{{changingBgLabel || exporting || openingLayout}}" loading="{{exporting}}" bindtap="onRequestExport">{{desktopExport ? '另存为无水印图片' : '保存电子照'}}</button>
+    </block>
+  </view>
+
+  <view wx:else class="action-stack">
+    <button wx:if="{{!desktopExport}}" class="btn-primary" data-channel="ALBUM" bindtap="onRequestExport">去水印保存到手机相册</button>
+    <button class="{{desktopExport ? 'btn-primary' : 'btn-secondary'}}" data-channel="PC_FILE" bindtap="onRequestExport">{{desktopExport ? '另存为无水印图片' : '通过微信发送原文件'}}</button>
+    <view class="extra-links">
+      <text class="print-bridge" bindtap="onGoSixInchPrint">{{openingLayout ? '正在载入照片' : '用这张照片排版 ›'}}</text>
+      <text class="remake-link" bindtap="onMakeAnother">返回首页处理下一张</text>
+    </view>
+  </view>
+
+  <canvas wx:if="{{portrait}}" type="2d" id="pipelineCanvas" class="result-work-canvas"></canvas>
+  <canvas wx:if="{{portrait}}" type="2d" id="helperCanvas" class="result-work-canvas"></canvas>
+
+  <ad-banner-slot slotKey="bannerPreview" hiddenForVip="{{isVip}}" />
+
+  <unlock-modal
+    visible="{{showUnlockModal}}"
+    enablePay="{{enablePay}}"
+    abortTip="{{abortTip}}"
+    bind:watchad="onConfirmWatchAd"
+    bind:close="onCloseUnlockModal"
+  />
+</view>

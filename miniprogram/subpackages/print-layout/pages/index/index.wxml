@@ -1,0 +1,71 @@
+<view class="page-shell">
+  <view class="tab-seg">
+    <view class="seg-item {{tab === 'SIX_INCH' ? 'active' : ''}}" data-tab="SIX_INCH" bindtap="onSwitchTab">六寸相纸冲印排版</view>
+    <view class="seg-item {{tab === 'A4_WATERMARK' ? 'active' : ''}}" data-tab="A4_WATERMARK" bindtap="onSwitchTab">证件A4复印加水印</view>
+  </view>
+
+  <!-- 模式1：六寸冲印晶格排版 -->
+  <view wx:if="{{tab === 'SIX_INCH'}}" class="card">
+    <view class="sec-title">选择六寸相纸拼版规格（300 DPI 标准冲印尺寸）</view>
+    <view class="tpl-grid">
+      <view
+        wx:for="{{templates}}"
+        wx:key="id"
+        class="tpl-chip {{activeTplId === item.id ? 'selected' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectTpl"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="upload-slot" data-target="photoPath" bindtap="onPickImage">
+      <image wx:if="{{photoPath}}" class="slot-img" src="{{photoPath}}" mode="aspectFit" />
+      <view wx:else class="slot-placeholder">＋ 点击选择制作好的单张寸照</view>
+    </view>
+
+    <button class="btn-primary" loading="{{generating}}" bindtap="onGenerateLayout">生成 300DPI 六寸冲印排版图</button>
+  </view>
+
+  <!-- 模式2：证件正反面 1:1 A4 排版 + 防盗用水印 -->
+  <view wx:else class="card">
+    <view class="sec-title">证件正反面 1:1 原大 A4 复印件（本地防盗水印）</view>
+    <view class="dual-slots">
+      <view class="upload-slot half" data-target="frontCardPath" bindtap="onPickImage">
+        <image wx:if="{{frontCardPath}}" class="slot-img" src="{{frontCardPath}}" mode="aspectFit" />
+        <view wx:else class="slot-placeholder">＋ 选证件正面</view>
+      </view>
+      <view class="upload-slot half" data-target="backCardPath" bindtap="onPickImage">
+        <image wx:if="{{backCardPath}}" class="slot-img" src="{{backCardPath}}" mode="aspectFit" />
+        <view wx:else class="slot-placeholder">＋ 选证件反面</view>
+      </view>
+    </view>
+
+    <view class="wm-label">防盗用斜纹水印文字（仅覆盖证件区，不挡关键信息）</view>
+    <input class="wm-input" value="{{antiTheftText}}" placeholder="例如：仅供办理入职使用 他用无效" bindinput="onWatermarkInput" />
+    <view class="wm-colors">
+      <view class="wc-pill {{antiTheftColor === 'rgba(220, 38, 38, 0.26)' ? 'selected' : ''}}" data-color="rgba(220, 38, 38, 0.26)" bindtap="onPickWmColor">印章红</view>
+      <view class="wc-pill {{antiTheftColor === 'rgba(37, 99, 235, 0.26)' ? 'selected' : ''}}" data-color="rgba(37, 99, 235, 0.26)" bindtap="onPickWmColor">业务蓝</view>
+      <view class="wc-pill {{antiTheftColor === 'rgba(15, 23, 42, 0.24)' ? 'selected' : ''}}" data-color="rgba(15, 23, 42, 0.24)" bindtap="onPickWmColor">复印灰</view>
+    </view>
+
+    <button class="btn-primary" loading="{{generating}}" bindtap="onGenerateLayout">合成 A4 防盗水印打印件</button>
+  </view>
+
+  <!-- 预览与解锁交付区 -->
+  <view wx:if="{{previewImgPath}}" class="card">
+    <view class="sec-title">合成效果预览</view>
+    <image class="result-preview" src="{{previewImgPath}}" mode="widthFix" />
+    <view class="export-btns">
+      <button wx:if="{{!desktopExport}}" class="btn-primary" data-channel="ALBUM" bindtap="onExportTap">解锁无水印保存相册</button>
+      <button class="{{desktopExport ? 'btn-primary' : 'btn-secondary'}}" data-channel="PC_FILE" bindtap="onExportTap">{{desktopExport ? '另存为排版图片' : '通过微信发送排版图片'}}</button>
+    </view>
+  </view>
+
+  <unlock-modal
+    visible="{{showUnlockModal}}"
+    abortTip="{{abortTip}}"
+    bind:watchad="onConfirmWatchAd"
+    bind:close="onCloseUnlockModal"
+  />
+
+  <canvas type="2d" id="layoutCanvas" class="hidden-canvas"></canvas>
+</view>

@@ -1,0 +1,191 @@
+<view class="idphoto-page">
+  <!-- 深海蓝光学影棚质感顶栏（与顶部导航无缝一体，干净圆弧收底） -->
+  <view class="studio-hero">
+    <view class="hero-glow"></view>
+
+    <view class="studio-copy">
+      <view class="hero-kicker">
+        <text class="kicker-dot"></text>
+        <text>300 DPI 印刷级 · 本地零上传引擎</text>
+      </view>
+      <view class="studio-title">掌上寸照工坊</view>
+      <view class="studio-subtitle">精准锁像素与 KB 区间 · 纯色无损换底</view>
+    </view>
+
+    <!-- 右侧 3D 光学取景叠层样片框 -->
+    <view class="optical-showcase" bindtap="onQuickIdPhoto">
+      <view class="vf-corner tl"></view>
+      <view class="vf-corner tr"></view>
+      <view class="vf-corner bl"></view>
+      <view class="vf-corner br"></view>
+
+      <view class="sample-back">
+        <image class="bust-svg-sm" src="/assets/icons/user-bust-white.svg" mode="aspectFit" />
+      </view>
+      <view class="sample-front">
+        <view class="sample-photo">
+          <image class="bust-svg" src="/assets/icons/user-bust-white.svg" mode="aspectFit" />
+        </view>
+        <view class="sample-caption">295×413</view>
+      </view>
+
+      <view class="seal-pill">✓ 达标</view>
+      <view class="swatch-dock">
+        <view class="sw-dot sw-w"></view>
+        <view class="sw-dot sw-b"></view>
+        <view class="sw-dot sw-r"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="studio-body">
+    <!-- 悬浮双主卡 -->
+    <view class="featured-2-grid">
+      <view class="feat-card" bindtap="onQuickIdPhoto">
+        <view class="feat-icon-wrap blue-tint">
+          <image class="feat-svg" src="/assets/icons/portrait-frame.svg" mode="aspectFit" />
+        </view>
+        <view class="feat-info">
+          <view class="feat-title-row">
+            <text class="feat-title">常用寸照</text>
+            <text class="feat-arrow">›</text>
+          </view>
+          <view class="feat-sub">标准头肩框引导制作</view>
+        </view>
+      </view>
+
+      <view class="feat-card" bindtap="onGoPrintLayout">
+        <view class="feat-icon-wrap indigo-tint">
+          <image class="feat-svg" src="/assets/icons/print-grid.svg" mode="aspectFit" />
+        </view>
+        <view class="feat-info">
+          <view class="feat-title-row">
+            <text class="feat-title">冲印与水印</text>
+            <text class="feat-arrow">›</text>
+          </view>
+          <view class="feat-sub">六寸排版 / A4防盗印</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 一体化三联精修工具坞 -->
+    <view class="precision-dock">
+      <view class="dock-item" bindtap="onQuickChangeBg">
+        <view class="dock-medallion rose-tint">
+          <image class="dock-svg" src="/assets/icons/palette.svg" mode="aspectFit" />
+        </view>
+        <view class="dock-title">一键换底色</view>
+        <view class="dock-swatches">
+          <text class="mini-c c-w"></text>
+          <text class="mini-c c-b"></text>
+          <text class="mini-c c-r"></text>
+          <text class="dock-micro">白/蓝/红</text>
+        </view>
+      </view>
+
+      <view class="dock-divider"></view>
+
+      <view class="dock-item" bindtap="onQuickCustomPx">
+        <view class="dock-medallion amber-tint">
+          <image class="dock-svg" src="/assets/icons/pixel-crop.svg" mode="aspectFit" />
+        </view>
+        <view class="dock-title">自定义像素</view>
+        <view class="dock-micro">任意宽×高 · 锁KB</view>
+      </view>
+
+      <view class="dock-divider"></view>
+
+      <view class="dock-item" bindtap="onGoDocMerge">
+        <view class="dock-medallion sky-tint">
+          <image class="dock-svg" src="/assets/icons/pdf-doc.svg" mode="aspectFit" />
+        </view>
+        <view class="dock-title">多图转PDF</view>
+        <view class="dock-micro">证明材料直出文档</view>
+      </view>
+    </view>
+
+    <!-- 腰部黄金流量主槽位（未填广告位或VIP时零高度无干扰） -->
+    <ad-banner-slot slotKey="bannerHome" hiddenForVip="{{isVip}}" />
+
+    <!-- 光学搜索胶囊栏（内嵌一键自由定尺寸快捷钮） -->
+    <view class="search-bar">
+      <image class="search-svg" src="/assets/icons/search.svg" mode="aspectFit" />
+      <input
+        class="search-input"
+        placeholder="搜索规格名或像素，如：一寸 / 295 / 358"
+        placeholder-class="search-ph"
+        value="{{keyword}}"
+        bindinput="onKeywordInput"
+      />
+      <view wx:if="{{keyword}}" class="clear-btn" bindtap="onClearKeyword">×</view>
+      <view class="custom-inline-btn" bindtap="onQuickCustomPx">自由尺寸</view>
+    </view>
+
+    <!-- 分段式计数分类栏 -->
+    <scroll-view class="seg-scroll" scroll-x enable-flex>
+      <view class="seg-track">
+        <view
+          wx:for="{{categories}}"
+          wx:key="key"
+          class="seg-tab {{activeCategory === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onCategoryTap"
+        >
+          <text>{{item.label}}</text>
+          <text class="seg-count">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 照相馆相纸装裱式规格票据列表 -->
+    <view class="ticket-stack">
+      <view
+        wx:for="{{filteredSpecs}}"
+        wx:key="id"
+        class="ticket-card"
+        data-id="{{item.id}}"
+        bindtap="onSelectSpec"
+      >
+        <!-- 左侧：带白色相纸边框的微缩人像样片 -->
+        <view class="print-mount">
+          <view class="print-canvas cat-{{item.category}}">
+            <image class="thumb-bust" src="/assets/icons/user-bust-white.svg" mode="aspectFit" />
+          </view>
+          <view class="print-mm">{{item.widthMm}}×{{item.heightMm}}</view>
+        </view>
+
+        <!-- 中部：等宽精密参数排版 -->
+        <view class="ticket-main">
+          <view class="ticket-head">
+            <text class="ticket-name">{{item.name}}</text>
+            <text wx:if="{{item.hot}}" class="badge-hot">高频</text>
+          </view>
+
+          <view class="ticket-dims">
+            <text class="dim-px">{{item.widthPx}} × {{item.heightPx}} px</text>
+            <text class="dim-dot">·</text>
+            <text class="dim-dpi">{{item.dpi}} DPI</text>
+          </view>
+
+          <view class="ticket-meta-row">
+            <view class="color-support">
+              <text class="cs-dot cs-w"></text>
+              <text class="cs-dot cs-b"></text>
+              <text class="cs-dot cs-r"></text>
+            </view>
+            <text class="meta-chip">电子照/排版</text>
+            <text class="meta-chip chip-kb">锁 {{item.minKB}}~{{item.maxKB}}KB</text>
+          </view>
+        </view>
+
+        <!-- 右侧：明确行动触点 -->
+        <view class="ticket-cta">制作 ›</view>
+      </view>
+
+      <view wx:if="{{filteredSpecs.length === 0}}" class="empty-state">
+        <view class="empty-title">未找到匹配的预设规格</view>
+        <view class="empty-btn" bindtap="onQuickCustomPx">直接输入自定义像素宽高制作 ›</view>
+      </view>
+    </view>
+  </view>
+</view>

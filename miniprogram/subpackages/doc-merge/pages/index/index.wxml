@@ -1,0 +1,62 @@
+<view class="page-shell">
+  <view class="card">
+    <view class="head-row">
+      <text class="sec-title">证明图片列表（{{images.length}}/9 页）</text>
+      <text class="add-link" bindtap="onAddImages">＋ 添加图片</text>
+    </view>
+
+    <view wx:if="{{images.length === 0}}" class="empty-upload" bindtap="onAddImages">
+      <view class="eu-plus">＋</view>
+      <view class="eu-txt">选择多张毕业证/获奖证明/签字表图片</view>
+      <view class="eu-sub">手机本地压缩并按顺序合并为单个标准 PDF 文档</view>
+    </view>
+
+    <view wx:else class="img-list">
+      <view wx:for="{{images}}" wx:key="id" class="img-row">
+        <text class="page-no">第 {{index + 1}} 页</text>
+        <image class="thumb" src="{{item.path}}" mode="aspectFill" />
+        <view class="row-ops">
+          <view wx:if="{{index > 0}}" class="op-btn" data-index="{{index}}" bindtap="onMoveUp">上移</view>
+          <view wx:if="{{index < images.length - 1}}" class="op-btn" data-index="{{index}}" bindtap="onMoveDown">下移</view>
+          <view class="op-btn del" data-index="{{index}}" bindtap="onRemoveImg">移除</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="q-label">PDF 压缩体积档位</view>
+    <view class="q-grid">
+      <view
+        wx:for="{{qualityModes}}"
+        wx:key="key"
+        class="q-card {{activeQualityKey === item.key ? 'selected' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onPickQuality"
+      >
+        <view class="q-name">{{item.label}}</view>
+        <view class="q-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <button class="btn-primary" loading="{{building}}" bindtap="onBuildPdf">本地合并生成 PDF 文档</button>
+  </view>
+
+  <view wx:if="{{pdfReadyMeta}}" class="card ready-card">
+    <view class="ready-badge">✓ PDF 已在手机本地合成完毕</view>
+    <view class="ready-info">共 {{pdfReadyMeta.pageCount}} 页 A4 · 总大小 {{pdfReadyMeta.sizeKB}} KB</view>
+    <view class="ready-name">{{pdfReadyMeta.fileName}}</view>
+
+    <view class="deliver-stack">
+      <button class="btn-primary" data-action="SHARE" bindtap="onRequestDeliver">{{desktopExport ? '另存为 PDF' : '通过微信发送 PDF'}}</button>
+      <button class="btn-secondary" data-action="OPEN" bindtap="onRequestDeliver">打开 PDF 预览</button>
+    </view>
+  </view>
+
+  <unlock-modal
+    visible="{{showUnlockModal}}"
+    abortTip="{{abortTip}}"
+    bind:watchad="onConfirmWatchAd"
+    bind:close="onCloseUnlockModal"
+  />
+
+  <canvas type="2d" id="pdfCanvas" class="hidden-canvas"></canvas>
+</view>

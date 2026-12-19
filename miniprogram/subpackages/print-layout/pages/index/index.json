@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "六寸排版与证件A4水印",
+  "usingComponents": {
+    "unlock-modal": "/components/unlock-modal/index"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "寸照改尺寸大小工具",
+  "usingComponents": {
+    "ad-banner-slot": "/components/ad-banner-slot/index"
+  }
+}

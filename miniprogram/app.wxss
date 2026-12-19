@@ -1,0 +1,79 @@
+page {
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-soft: #EFF6FF;
+  --success: #16A34A;
+  --success-soft: #DCFCE7;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --bg-page: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --text-main: #0F172A;
+  --text-sub: #475569;
+  --text-muted: #94A3B8;
+  --border: #E2E8F0;
+  --radius-lg: 24rpx;
+  --radius-md: 16rpx;
+
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+view, text, button, input {
+  box-sizing: border-box;
+}
+
+.page-shell {
+  min-height: 100vh;
+  padding: 24rpx 28rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1rpx solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.badge-local {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.btn-primary {
+  width: 100% !important;
+  height: 88rpx;
+  line-height: 88rpx;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.btn-secondary {
+  width: 100% !important;
+  height: 84rpx;
+  line-height: 80rpx;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  border: 2rpx solid var(--primary);
+  color: var(--primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  text-align: center;
+}

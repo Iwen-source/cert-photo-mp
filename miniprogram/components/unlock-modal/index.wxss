@@ -1,0 +1,144 @@
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 40rpx;
+}
+.modal-box {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 28rpx;
+  padding: 40rpx 36rpx 32rpx;
+}
+.modal-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #0F172A;
+  margin-bottom: 16rpx;
+}
+.modal-desc {
+  font-size: 26rpx;
+  color: #475569;
+  margin-bottom: 28rpx;
+}
+.abort-tip {
+  background: #FEF2F2;
+  color: #DC2626;
+  font-size: 24rpx;
+  font-weight: 600;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  margin-bottom: 24rpx;
+}
+.pay-hint {
+  margin-top: 18rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #64748B;
+}
+.modal-cancel {
+  margin-top: 24rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #94A3B8;
+}
+
+/* 全屏激励视频模拟器 */
+.video-ad-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: linear-gradient(165deg, #090D16 0%, #111827 55%, #1E293B 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+.vad-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.vad-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+}
+.vad-ok {
+  color: #34D399;
+  font-weight: 700;
+}
+.vad-close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.vad-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 16rpx;
+}
+.vad-ring {
+  width: 164rpx;
+  height: 164rpx;
+  line-height: 152rpx;
+  border-radius: 50%;
+  border: 6rpx solid #3B82F6;
+  background: rgba(37, 99, 235, 0.18);
+  font-size: 52rpx;
+  font-weight: 900;
+  color: #60A5FA;
+  margin-bottom: 32rpx;
+  font-variant-numeric: tabular-nums;
+}
+.vad-headline {
+  font-size: 32rpx;
+  font-weight: 800;
+  margin-bottom: 24rpx;
+}
+.vad-explain {
+  font-size: 24rpx;
+  color: #CBD5E1;
+  line-height: 1.65;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.vad-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+.vad-claim-cta {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+.vad-nofill-link {
+  font-size: 22rpx;
+  color: #94A3B8;
+  text-decoration: underline;
+}

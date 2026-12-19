@@ -1,0 +1,159 @@
+<view class="page-shell {{guidedPortrait ? 'portrait-editor' : ''}}" wx:if="{{spec}}">
+  <view wx:if="{{guidedPortrait && !imageSrc}}" class="spec-sheet">
+    <view class="spec-title">{{spec.name}}</view>
+    <view class="spec-intro">{{spec.id === 'custom_px' ? '选图后可填写目标宽高' : spec.subtitle}}</view>
+    <view class="spec-sheet-metrics">
+      <view class="spec-sheet-metric">
+        <text class="spec-metric-label">图片像素</text>
+        <text class="spec-metric-value">{{spec.widthPx}} × {{spec.heightPx}}</text>
+      </view>
+      <view class="spec-sheet-metric">
+        <text class="spec-metric-label">冲印尺寸</text>
+        <text class="spec-metric-value">{{spec.widthMm}} × {{spec.heightMm}} mm</text>
+      </view>
+      <view class="spec-sheet-metric">
+        <text class="spec-metric-label">默认文件大小</text>
+        <text class="spec-metric-value">{{spec.minKB}}–{{spec.maxKB}} KB</text>
+      </view>
+      <view class="spec-sheet-metric">
+        <text class="spec-metric-label">默认导出</text>
+        <text class="spec-metric-value">JPG · {{spec.dpi}} DPI</text>
+      </view>
+    </view>
+    <view class="capture-guide">
+      <view class="capture-guide-title">拍摄指引</view>
+      <image class="capture-guide-image" src="/assets/portrait/capture-guide.jpg" mode="widthFix" aria-label="取景、光线和背景的三个拍摄示意图" />
+      <view class="capture-guide-steps">
+        <view><text>镜头齐平</text><text>正脸入镜，留全头肩</text></view>
+        <view><text>正面补光</text><text>脸和头发光线均匀</text></view>
+        <view><text>离开墙面</text><text>选纯色背景，避免投影</text></view>
+      </view>
+    </view>
+    <view class="portrait-cta spec-actions">
+      <button class="btn-primary" data-source="album" bindtap="onChoosePortrait">从相册选图</button>
+      <button class="btn-secondary" data-source="camera" bindtap="onChoosePortrait">拍一张</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 顶部多模态自由切换条 -->
+    <scroll-view wx:if="{{!guidedPortrait}}" class="mode-scroll" scroll-x enable-flex>
+      <view class="mode-row">
+        <view
+          wx:for="{{modeTabs}}"
+          wx:key="key"
+          class="mode-pill {{modeKey === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSwitchMode"
+        >{{item.badge}}</view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{guidedPortrait}}" class="portrait-crop-head">
+      <view>
+        <view class="portrait-heading">调整构图</view>
+        <view class="portrait-spec-line">{{spec.name}} · {{spec.widthPx}} × {{spec.heightPx}} px</view>
+      </view>
+      <button class="portrait-text-button" data-source="album" bindtap="onChoosePortrait">换一张</button>
+    </view>
+
+    <photo-cropper
+      id="photoCropper"
+      imageSrc="{{imageSrc}}"
+      aspectRatio="{{spec.widthPx / spec.heightPx}}"
+      bgHex="{{modeConfig.showBgSwitch && !guidedPortrait ? activeBgHex : 'transparent'}}"
+      showPortraitGuide="{{modeConfig.showCropGuide}}"
+    />
+
+    <view class="card tool-card">
+      <view wx:if="{{!guidedPortrait}}" class="param-head">
+        <view class="param-title">{{modeConfig.title}}</view>
+        <view class="param-desc">{{modeConfig.desc}}</view>
+      </view>
+
+      <!-- 背景底色面板 + 容差微调滑块 -->
+      <block wx:if="{{modeConfig.showBgSwitch}}">
+        <view class="sub-label {{guidedPortrait ? 'portrait-settings-title' : ''}}">{{guidedPortrait ? '选择底色' : '纯色背景替换'}}</view>
+        <view class="bg-row">
+          <view
+            wx:for="{{bgColors}}"
+            wx:key="key"
+            class="bg-chip {{activeBgKey === item.key ? 'selected' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onPickBg"
+          >
+            <view class="color-dot" style="background: {{item.hex === 'transparent' ? '#CBD5E1' : item.hex}};"></view>
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+        <view wx:if="{{activeBgKey !== 'KEEP' && (!guidedPortrait || showAdvanced)}}" class="tol-box">
+          <view class="tol-head">
+            <text>换底范围（背景有阴影时可试着调高）</text>
+            <text class="tol-val">{{bgTolerance}}</text>
+          </view>
+          <slider min="16" max="68" value="{{bgTolerance}}" activeColor="#2563EB" block-size="20" bindchange="onToleranceChange" />
+        </view>
+      </block>
+
+      <button wx:if="{{guidedPortrait}}" class="advanced-toggle" bindtap="onToggleAdvanced" aria-expanded="{{showAdvanced}}">
+        <text>高级设置</text>
+        <text class="advanced-value">{{spec.format === 'png' ? 'PNG' : 'JPG'}} · {{spec.dpi}} DPI · {{spec.minKB}}–{{spec.maxKB}} KB {{showAdvanced ? '▴' : '▾'}}</text>
+      </button>
+
+      <block wx:if="{{modeConfig.showPixelInputs && (!guidedPortrait || showAdvanced)}}">
+        <view class="sub-label">输出像素尺寸</view>
+        <view class="px-edit-row">
+          <view class="px-box">
+            <text class="px-lbl">宽</text>
+            <input class="px-in" type="number" value="{{spec.widthPx}}" data-field="widthPx" bindinput="onNumFieldInput" />
+            <text class="px-unit">px</text>
+          </view>
+          <text class="px-mul">×</text>
+          <view class="px-box">
+            <text class="px-lbl">高</text>
+            <input class="px-in" type="number" value="{{spec.heightPx}}" data-field="heightPx" bindinput="onNumFieldInput" />
+            <text class="px-unit">px</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 双向闭区间锁 KB 面板 -->
+      <block wx:if="{{modeConfig.showKbInputs && (!guidedPortrait || showAdvanced)}}">
+        <view class="sub-label">目标文件大小</view>
+        <view class="kb-row">
+          <input class="kb-input" type="number" value="{{spec.minKB}}" data-field="minKB" bindinput="onNumFieldInput" />
+          <text class="kb-sep">KB  至</text>
+          <input class="kb-input" type="number" value="{{spec.maxKB}}" data-field="maxKB" bindinput="onNumFieldInput" />
+          <text class="kb-sep">KB</text>
+        </view>
+      </block>
+
+      <!-- 格式与 DPI 面板 -->
+      <block wx:if="{{modeConfig.showFormatDpi && (!guidedPortrait || showAdvanced)}}">
+        <view class="sub-label">格式与分辨率</view>
+        <view class="fmt-dpi-row">
+          <view class="opt-group">
+            <view class="opt-pill {{spec.format !== 'png' ? 'selected' : ''}}" data-fmt="jpg" bindtap="onPickFormat">标准 JPG</view>
+            <view class="opt-pill {{spec.format === 'png' ? 'selected' : ''}}" data-fmt="png" bindtap="onPickFormat">无损 PNG</view>
+          </view>
+          <view class="opt-group">
+            <view class="opt-pill {{spec.dpi === 300 ? 'selected' : ''}}" data-dpi="300" bindtap="onPickDpi">300 DPI</view>
+            <view class="opt-pill {{spec.dpi === 600 ? 'selected' : ''}}" data-dpi="600" bindtap="onPickDpi">600 DPI</view>
+          </view>
+        </view>
+      </block>
+
+      <button wx:if="{{!guidedPortrait}}" class="btn-primary submit-btn" loading="{{processing}}" disabled="{{processing}}" bindtap="onGeneratePreview">生成预览</button>
+    </view>
+
+    <view wx:if="{{guidedPortrait}}" class="portrait-cta">
+      <button class="btn-primary submit-btn" loading="{{processing}}" disabled="{{processing}}" bindtap="onGeneratePreview">{{processing ? '正在生成…' : '预览证件照'}}</button>
+    </view>
+
+    <photo-processing visible="{{guidedPortrait && processing}}" photo="{{imageSrc}}" heading="正在生成证件照" steps="{{processingSteps}}" active="{{processingStep}}" />
+
+    <!-- 裁剪、换底和编码使用的工作画布 -->
+    <canvas type="2d" id="pipelineCanvas" class="hidden-work-canvas"></canvas>
+    <canvas type="2d" id="helperCanvas" class="hidden-work-canvas"></canvas>
+  </block>
+</view>
