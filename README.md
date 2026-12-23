@@ -63,40 +63,34 @@
 ### 1. 端云物理隔离与分包引擎架构
 
 ```mermaid
-flowchart TB
-    classDef page fill:#1E3A8A,stroke:#60A5FA,color:#FFFFFF,stroke-width:1.5px
-    classDef core fill:#0F766E,stroke:#5EEAD4,color:#FFFFFF,stroke-width:1.5px
-    classDef sub fill:#4C1D95,stroke:#A78BFA,color:#FFFFFF,stroke-width:1.5px
-    classDef cloud fill:#7C2D12,stroke:#FDBA74,color:#FFFFFF,stroke-width:1.5px
+flowchart LR
+    User["微信用户"] --> Pages
 
-    subgraph MP["微信小程序端（100% 本地计算 · 照片与文档零上传）"]
-        subgraph Pages["主包视图与组件层"]
-            P1["pages/: home / idphoto / documents / editor / preview / profile"]:::page
-            C1["components/: photo-cropper / photo-processing / ad-slot"]:::page
+    subgraph MP["微信小程序端（100% 端侧本地计算 · 照片与文档零上传）"]
+        Pages["主包视图与组件层<br/>pages: home / idphoto / documents / editor / preview / profile<br/>components: photo-cropper / photo-processing / unlock-modal"]
+
+        subgraph Core["端侧图像引擎 (miniprogram/core/)"]
+            E1["imagePipeline · mattingFloodFill · formalWear<br/>手势裁剪 · 抠图换底 · ONNX 正装推荐"]
+            E2["dpiInjector · kbCompressor · watermarkGuard<br/>300 DPI 头注入 · 二分压 KB · 双缓冲水印隔离"]
         end
 
-        subgraph Core["端侧图像核心引擎 (miniprogram/core/)"]
-            E1["imagePipeline · mattingFloodFill · formalWear (ONNX 推荐)"]:::core
-            E2["dpiInjector (JFIF 300DPI) · kbCompressor (二分压 KB) · watermarkGuard"]:::core
+        subgraph Sub["三大离线业务分包 (miniprogram/subpackages/)"]
+            S1["print-layout<br/>六寸相纸自动排版"]
+            S2["doc-merge<br/>纯 JS PDF 1.4 DCTDecode 封装"]
+            S3["document-tools<br/>ZIP/OOXML · PDF CMap · 查重/AIGC/润色 · taskStore"]
         end
 
-        subgraph Sub["三大业务分包 (miniprogram/subpackages/)"]
-            S1["print-layout<br/>六寸相纸自动排版引擎"]:::sub
-            S2["doc-merge<br/>纯 JS PDF 1.4 DCTDecode 封装"]:::sub
-            S3["document-tools<br/>ZIP/OOXML · PDF CMap · 查重/AIGC/润色 · taskStore"]:::sub
-        end
+        Pages --> Core
+        Pages --> Sub
     end
 
     subgraph Cloud["微信云开发极简门禁（仅鉴权与埋点 · 零文件落云）"]
-        CF["cloudfunctions/certCore<br/>silentLogin · rewardUnlock · verifyAccess · virtualPay · trackAdEvent"]:::cloud
-        DB[("CloudDB<br/>app_config · users · unlock_tokens · orders · ad_events")]:::cloud
+        CF["cloudfunctions/certCore<br/>silentLogin · rewardUnlock · verifyAccess · trackAdEvent"]
+        DB[("CloudDB<br/>users · unlock_tokens · orders · ad_events")]
+        CF --> DB
     end
 
-    P1 --> C1
-    P1 --> E1 & E2
-    P1 --> S1 & S2 & S3
-    P1 -. "仅传递解锁凭证校验 (ArrayBuffer 原图驻留端侧内存)" .-> CF
-    CF --> DB
+    Pages -.->|"仅校验解锁凭证 (原图 ArrayBuffer 驻留端侧)"| CF
 ```
 
 ### 2. 预览态与交付态物理双缓冲防白嫖时序
