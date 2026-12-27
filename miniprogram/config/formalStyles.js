@@ -9,7 +9,7 @@ const STYLES = [
 ].map((style) => {
   if (style.id === 'original') return style;
   const stem = `/assets/portrait/${style.id}-suit`;
-  return Object.assign(style, { thumbnail: `${stem}.png`, color: `${stem}-color.jpg`, mask: `${stem}-mask.png` });
+  return Object.assign(style, { thumbnail: `${stem}-color.jpg`, color: `${stem}-color.jpg`, mask: `${stem}-mask.png` });
 });
 
 function getFormalStyle(id) {

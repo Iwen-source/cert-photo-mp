@@ -20,19 +20,20 @@ function readRaw() {
   return memoryFallback.slice();
 }
 
+// 返回 { truncated }：超限裁减必须显式标记，禁止静默丢数据仍显示“已完成”。
 function writeRaw(list) {
   const trimmed = list.slice(0, MAX_TASKS);
   if (typeof wx !== 'undefined' && wx.setStorageSync) {
     try {
       wx.setStorageSync(STORAGE_KEY, trimmed);
-      return;
+      return { truncated: list.length > MAX_TASKS };
     } catch (_) {
-      // 存储超限时自动裁减旧任务负载
       const compact = trimmed.slice(0, 10).map((item) => {
-        const copy = Object.assign({}, item);
+        const copy = Object.assign({}, item, { storageTruncated: true });
         if (copy.result && copy.result.paragraphs && copy.result.paragraphs.length > 20) {
           copy.result = Object.assign({}, copy.result, {
             paragraphs: copy.result.paragraphs.slice(0, 20),
+            paragraphsTruncated: true,
           });
         }
         return copy;
@@ -40,12 +41,13 @@ function writeRaw(list) {
       try {
         wx.setStorageSync(STORAGE_KEY, compact);
       } catch (__) {
-        // ignore
+        return { truncated: true, failed: true };
       }
+      return { truncated: true };
     }
-  } else {
-    memoryFallback = trimmed;
   }
+  memoryFallback = trimmed;
+  return { truncated: list.length > MAX_TASKS };
 }
 
 function formatTime(ts) {
@@ -76,7 +78,8 @@ function saveTask(task) {
   );
   const list = readRaw().filter((t) => t.id !== record.id);
   list.unshift(record);
-  writeRaw(list);
+  const outcome = writeRaw(list);
+  if (outcome.truncated) record.storageTruncated = true;
   return record;
 }
 
@@ -87,7 +90,11 @@ function removeTask(id) {
 }
 
 function clearTasks() {
-  writeRaw([]);
+  if (typeof wx !== 'undefined' && wx.removeStorageSync) {
+    try { wx.removeStorageSync(STORAGE_KEY); } catch (_) { writeRaw([]); }
+  } else {
+    writeRaw([]);
+  }
 }
 
 module.exports = {

@@ -1,6 +1,6 @@
 const { getDocumentTool } = require('../../../../config/documentTools');
 const canvasHelper = require('../../../../core/canvasHelper');
-const { buildPdfFromJpegs } = require('../../core/pdfBuilder');
+const { buildPdfFromJpegs } = require('../../../../core/pdfBuilder');
 const { utf8Decode } = require('../../core/zipUtil');
 const { parseDocx, parsePlainTextToParagraphs, buildDocx } = require('../../core/docxCodec');
 const { extractPdfText } = require('../../core/pdfTextExtractor');

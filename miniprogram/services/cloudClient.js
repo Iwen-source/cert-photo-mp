@@ -3,6 +3,8 @@
  * 具备未部署云函数时的本地开发态安全降级能力，保证开发者工具开箱零报错运行
  */
 
+const adConfig = require('../config/adUnits');
+
 async function callCertCore(action, payload = {}) {
   if (typeof wx === 'undefined' || !wx.cloud) {
     return buildLocalDevFallback(action, payload);
@@ -42,13 +44,18 @@ function buildLocalDevFallback(action) {
     };
   }
   if (action === 'rewardUnlock' || action === 'verifyAccess') {
+    // 本地降级放行仅限 develop 联调；trial/release 云函数异常必须拒绝，
+    // 否则阻断云函数即可绕过广告/VIP 门禁免费解锁。
+    if (!adConfig.isDevelopEnv()) {
+      return { allowed: false, message: '解锁校验服务暂不可用，请检查网络后重试' };
+    }
     return {
       allowed: true,
       unlockType: 'LOCAL_DEV_MOCK',
       consumedAt: Date.now(),
     };
   }
-  return { ok: true };
+  return { ok: adConfig.isDevelopEnv() };
 }
 
 module.exports = {

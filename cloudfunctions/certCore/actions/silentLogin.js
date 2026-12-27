@@ -12,8 +12,10 @@ module.exports = async ({ db, openid }) => {
   try {
     const cfgRes = await db.collection('app_config').doc('global').get();
     if (cfgRes && cfgRes.data) {
-      remoteConfig = Object.assign(remoteConfig, cfgRes.data);
-      delete remoteConfig._id;
+      // 白名单透传：配置表中的其他字段（如内部备注/密钥）绝不下发客户端。
+      for (const key of Object.keys(DEFAULT_REMOTE_CONFIG)) {
+        if (cfgRes.data[key] !== undefined) remoteConfig[key] = cfgRes.data[key];
+      }
     }
   } catch (_) {
     // 首次未建表时使用默认安全配置

@@ -125,6 +125,13 @@ Page({
         if (!res.confirm) return;
         try {
           wx.removeStorageSync('cert_photo_local_history_v1');
+          wx.removeStorageSync('cert_photo_doc_tasks_v1');
+          const fs = wx.getFileSystemManager();
+          for (const name of fs.readdirSync(wx.env.USER_DATA_PATH)) {
+            if (/^(达标图|证件照|多底色|print-source|sample_|preview_)/.test(name)) {
+              try { fs.unlinkSync(`${wx.env.USER_DATA_PATH}/${name}`); } catch (_) {}
+            }
+          }
         } catch (_) {}
         this.setData({ activeFilterKind: '' }, () => this.refreshProfileState());
         wx.showToast({ title: '本地缓存已清理', icon: 'success' });

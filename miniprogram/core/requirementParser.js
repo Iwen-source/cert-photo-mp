@@ -35,13 +35,13 @@ function parseRequirementText(rawText) {
   // 1. 提取明确像素宽高 (支持 295*413, 295×413, 295x413, 宽295px高413px)
   const pxPair = text.match(/(\d{2,4})\s*(?:px|像素)?\s*[*×xX✕]\s*(\d{2,4})\s*(?:px|像素)?/);
   const widthHeightNamed = text.match(/宽[^\d]{0,4}(\d{2,4}).{0,8}高[^\d]{0,4}(\d{2,4})/);
-  if (pxPair) {
-    result.widthPx = Number(pxPair[1]);
-    result.heightPx = Number(pxPair[2]);
-    result.matchedTags.push(`像素 ${result.widthPx}×${result.heightPx}px`);
-  } else if (widthHeightNamed) {
-    result.widthPx = Number(widthHeightNamed[1]);
-    result.heightPx = Number(widthHeightNamed[2]);
+  const pxCandidate = pxPair || widthHeightNamed;
+  const pxInRange = pxCandidate
+    && Number(pxCandidate[1]) >= 50 && Number(pxCandidate[1]) <= 4000
+    && Number(pxCandidate[2]) >= 50 && Number(pxCandidate[2]) <= 4000;
+  if (pxInRange) {
+    result.widthPx = Number(pxCandidate[1]);
+    result.heightPx = Number(pxCandidate[2]);
     result.matchedTags.push(`像素 ${result.widthPx}×${result.heightPx}px`);
   } else {
     for (const item of SIZE_KEYWORDS) {
@@ -66,12 +66,21 @@ function parseRequirementText(rawText) {
     result.maxKB = Math.max(a, b);
     if (result.maxKB < result.minKB + 2) result.maxKB = result.minKB + 5;
     result.matchedTags.push(`大小 ${result.minKB}~${result.maxKB}KB`);
-  } else if (kbMaxOnly || kbMinOnly) {
-    const maxV = kbMaxOnly ? Number(kbMaxOnly[1]) : 100;
-    const minV = kbMinOnly ? Number(kbMinOnly[1]) : Math.max(5, Math.floor(maxV * 0.35));
-    result.minKB = Math.min(minV, maxV - 2);
-    result.maxKB = Math.max(maxV, result.minKB + 2);
+  } else if (kbMaxOnly && kbMinOnly) {
+    result.minKB = Number(kbMinOnly[1]);
+    result.maxKB = Number(kbMaxOnly[1]);
+    if (result.maxKB < result.minKB + 2) result.maxKB = result.minKB + 5;
     result.matchedTags.push(`大小 ${result.minKB}~${result.maxKB}KB`);
+  } else if (kbMaxOnly) {
+    // 只有上限：不虚构下限，小于上限即达标（minKB=1 仅防 0 字节）。
+    result.minKB = 1;
+    result.maxKB = Math.max(3, Number(kbMaxOnly[1]));
+    result.matchedTags.push(`大小不超过 ${result.maxKB}KB`);
+  } else if (kbMinOnly) {
+    // 只有下限：上限按 1.5 倍估算并在标签中明示，不再压到下限以下。
+    result.minKB = Number(kbMinOnly[1]);
+    result.maxKB = Math.max(result.minKB + 5, Math.ceil(result.minKB * 1.5));
+    result.matchedTags.push(`大小不小于 ${result.minKB}KB（上限估算 ${result.maxKB}KB）`);
   }
 
   // 3. 提取底色要求
@@ -95,7 +104,7 @@ function parseRequirementText(rawText) {
 
   // 4. 提取 DPI 分辨率
   const dpiMatch = text.match(/(\d{2,4})\s*dpi/i);
-  if (dpiMatch) {
+  if (dpiMatch && Number(dpiMatch[1]) >= 72 && Number(dpiMatch[1]) <= 1200) {
     result.dpi = Number(dpiMatch[1]);
     result.matchedTags.push(`${result.dpi} DPI`);
   }

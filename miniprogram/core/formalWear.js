@@ -156,7 +156,7 @@ function blendSuit(frame, garment, fit, original) {
       total += template[nx] - source[nx];
       count++;
     }
-    shift[x] = total / count;
+    shift[x] = count ? total / count : 0;
   }
   for (let y = searchTop; y < height; y++) {
     const { left, right } = subjectSpan(original, y, fit.bg);

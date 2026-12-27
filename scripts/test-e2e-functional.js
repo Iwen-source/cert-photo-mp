@@ -34,7 +34,7 @@ const { computeSixInchLayout, computeA4IdCardLayout, PRINT_TEMPLATES } = require
 ));
 const { buildPdfFromJpegs, parseJpegSofInfo } = require(path.join(
   MP,
-  'subpackages/doc-merge/pdfBuilder'
+  'core/pdfBuilder'
 ));
 
 // 辅助：构造带真实 SOF0 (width x height) 与可变熵负载的合法二进制 JPEG
@@ -576,6 +576,9 @@ async function runAllTests() {
       return canvas;
     }
 
+    // Suite7 模拟开发者工具 develop 环境：模拟广告与本地云降级仅在此环境允许。
+    wx.getAccountInfoSync = () => ({ miniProgram: { envVersion: 'develop' } });
+    require(path.join(MP, 'config/adUnits')).useMockInDev = true;
     const unlockGate = require(path.join(MP, 'services/unlockGate'));
     const exporter = require(path.join(MP, 'services/exporter'));
     const historyStore = require(path.join(MP, 'services/historyStore'));
@@ -639,6 +642,8 @@ async function runAllTests() {
       spec: req.parsed,
     });
     assert.strictEqual(historyStore.getSummaryCounts().idPhotoCount, 1);
+    // 后续流程模拟正式版未配广告位（<500UV 免广告直通），关闭开发模拟开关。
+    require(path.join(MP, 'config/adUnits')).useMockInDev = false;
 
     // 同一张无水印照片从预览页导出，电脑版必须把文件交给磁盘保存对话框。
     const selectedPath = path.join(tmpSandbox, '用户选择的保存位置.jpg');
@@ -777,8 +782,9 @@ async function runAllTests() {
     resultPage.onLoad();
     const initialSession = resultPage.data.session;
     assert.ok(resultPage.data.portrait && fs.existsSync(initialSession.sourcePreviewPath));
-    assert.deepStrictEqual(previewFrames.get(initialSession.sourcePreviewPath), [67, 142, 219]);
-    assert.deepStrictEqual(previewFrames.get(initialSession.watermarkPreviewPath), [255, 255, 255]);
+    // 全画幅水印：原图对比预览与成品预览首像素均被水印覆盖，不再只盖底部。
+    assert.deepStrictEqual(previewFrames.get(initialSession.sourcePreviewPath), [15, 23, 42]);
+    assert.deepStrictEqual(previewFrames.get(initialSession.watermarkPreviewPath), [15, 23, 42]);
     resultPage.onToggleZoom();
     resultPage.onCompare(tap({ view: 'source' }));
     assert.strictEqual(resultPage.data.zoomed, true);
@@ -810,7 +816,7 @@ async function runAllTests() {
     assert.strictEqual(app.globalData.photoPreviewInput.cropRect, cropRect);
     assert.strictEqual(resultPage.data.showingSource, false);
     assert.strictEqual(redResult.meta.bgColorKey, 'RED');
-    assert.deepStrictEqual(previewFrames.get(redResult.watermarkPreviewPath), [217, 0, 27]);
+    assert.deepStrictEqual(previewFrames.get(redResult.watermarkPreviewPath), [15, 23, 42], '换底预览同样全画幅水印');
 
     resultPage.onViewTab(tap({ tab: 'print' }));
     assert.strictEqual(resultPage.data.viewTab, 'print');
