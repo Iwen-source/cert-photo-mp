@@ -47,4 +47,10 @@ const EXAMPLES = {
   },
 };
 
-module.exports = { EXAMPLES };
+const SAMPLE_TASKS = [
+  { id: 'converted', name: EXAMPLES['word-to-pdf'].file, tool: 'Word 转 PDF', status: '已完成', tone: 'done', type: 'word-to-pdf' },
+  { id: 'reviewing', name: EXAMPLES.aigc.file, tool: 'AIGC 痕迹检测', status: '处理中', tone: 'running' },
+  { id: 'failed', name: EXAMPLES['pdf-to-word'].file, tool: 'PDF 转 Word', status: '失败', tone: 'failed', detail: '示例原因：文件已加密' },
+];
+
+module.exports = { EXAMPLES, SAMPLE_TASKS };

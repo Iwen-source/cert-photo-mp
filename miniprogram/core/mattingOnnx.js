@@ -7,16 +7,7 @@
 
 const MODEL_INPUT_SIZE = 256;
 let _activeSession = null;
-let _sessionPromise = null;
 let _cachedModelPath = '';
-
-function modelCacheName(cloudFileId) {
-  // 缓存文件名绑定模型标识哈希：云端换模型后不会永久误用旧缓存。
-  let h = 0x811c9dc5;
-  const s = String(cloudFileId);
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-  return `selfie_seg_${h.toString(16)}.onnx`;
-}
 
 function isSupported() {
   return typeof wx !== 'undefined' && typeof wx.createInferenceSession === 'function';
@@ -31,7 +22,7 @@ async function ensureModelCached(cloudFileId) {
   }
 
   const fs = wx.getFileSystemManager();
-  const localPath = `${wx.env.USER_DATA_PATH}/${modelCacheName(cloudFileId)}`;
+  const localPath = `${wx.env.USER_DATA_PATH}/selfie_seg_v1.onnx`;
   try {
     fs.accessSync(localPath);
     _cachedModelPath = localPath;
@@ -45,7 +36,7 @@ async function ensureModelCached(cloudFileId) {
     if (cloudFileId.startsWith('cloud://') && wx.cloud) {
       const res = await wx.cloud.downloadFile({ fileID: cloudFileId });
       tempFilePath = res.tempFilePath;
-    } else if (/^https:\/\//.test(cloudFileId)) {
+    } else if (/^https?:\/\//.test(cloudFileId)) {
       const res = await new Promise((resolve, reject) => {
         wx.downloadFile({ url: cloudFileId, success: resolve, fail: reject });
       });
@@ -64,8 +55,7 @@ async function ensureModelCached(cloudFileId) {
 
 async function getOrCreateSession(modelPath) {
   if (_activeSession) return _activeSession;
-  if (_sessionPromise) return _sessionPromise;
-  _sessionPromise = new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const session = wx.createInferenceSession({
       model: modelPath,
       precisionLevel: 1,
@@ -77,11 +67,9 @@ async function getOrCreateSession(modelPath) {
       resolve(session);
     });
     session.onError((err) => {
-      _sessionPromise = null;
       reject(new Error((err && err.errMsg) || 'ONNX_SESSION_INIT_ERROR'));
     });
   });
-  return _sessionPromise;
 }
 
 function resizeRgbToFloatTensor(imageData, dstSize) {
@@ -107,21 +95,15 @@ async function replaceBackgroundWithOnnx(imageData, targetRgb, cloudFileId) {
     return { applied: false, reason: prep.reason };
   }
 
-  let outputs;
-  try {
-    const session = await getOrCreateSession(_cachedModelPath);
-    const inputTensor = resizeRgbToFloatTensor(imageData, MODEL_INPUT_SIZE);
-    outputs = await session.run({
-      input: {
-        shape: [1, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE, 3],
-        data: inputTensor.buffer,
-        type: 'float32',
-      },
-    });
-  } catch (err) {
-    // 推理失败降级 L1 漫水，绝不中断整条管线。
-    return { applied: false, reason: (err && err.message) || 'ONNX_RUN_FAILED' };
-  }
+  const session = await getOrCreateSession(_cachedModelPath);
+  const inputTensor = resizeRgbToFloatTensor(imageData, MODEL_INPUT_SIZE);
+  const outputs = await session.run({
+    input: {
+      shape: [1, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE, 3],
+      data: inputTensor.buffer,
+      type: 'float32',
+    },
+  });
 
   const firstKey = Object.keys(outputs || {})[0];
   if (!firstKey || !outputs[firstKey] || !outputs[firstKey].data) {
@@ -129,9 +111,6 @@ async function replaceBackgroundWithOnnx(imageData, targetRgb, cloudFileId) {
   }
 
   const maskArr = new Float32Array(outputs[firstKey].data);
-  if (maskArr.length !== MODEL_INPUT_SIZE * MODEL_INPUT_SIZE) {
-    return { applied: false, reason: `MASK_SIZE_MISMATCH:${maskArr.length}` };
-  }
   const { data, width, height } = imageData;
   const [tgR, tgG, tgB] = targetRgb;
 
@@ -172,7 +151,6 @@ function destroySession() {
     _activeSession.destroy();
   }
   _activeSession = null;
-  _sessionPromise = null;
 }
 
 module.exports = {

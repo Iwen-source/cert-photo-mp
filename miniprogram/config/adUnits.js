@@ -23,23 +23,19 @@ const adConfig = {
     return Boolean(this.slots.rewardPrimary || this.slots.rewardBackup);
   },
 
-  envVersion() {
+  isMockEnabled() {
+    if (!this.useMockInDev) return false;
     try {
       if (typeof wx !== 'undefined' && typeof wx.getAccountInfoSync === 'function') {
         const info = wx.getAccountInfoSync();
-        return (info && info.miniProgram && info.miniProgram.envVersion) || '';
+        const env = info && info.miniProgram && info.miniProgram.envVersion;
+        // 体验提审版 (trial) 与线上正式版 (release) 强制禁用一切模拟广告，100% 防拒审
+        if (env === 'release' || env === 'trial') {
+          return false;
+        }
       }
     } catch (_) {}
-    return '';
-  },
-
-  // 仅开发者工具 develop 环境允许模拟广告/本地降级；未知环境按正式版从严处理。
-  isDevelopEnv() {
-    return this.envVersion() === 'develop';
-  },
-
-  isMockEnabled() {
-    return Boolean(this.useMockInDev) && this.isDevelopEnv();
+    return true;
   },
 };
 

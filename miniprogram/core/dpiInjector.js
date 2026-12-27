@@ -150,34 +150,44 @@ function buildPhysChunk(dpi) {
 
 function injectPngDpi(srcBytes, dpi) {
   const phys = buildPhysChunk(dpi);
-  // 扫描全部块：剔除所有旧 pHYs（包括误放在 IDAT 之后的），只在 IHDR 后留一块。
-  const parts = [srcBytes.subarray(0, 8)];
   let offset = 8;
-  let inserted = false;
+  let ihdrEnd = 33;
+
   while (offset + 12 <= srcBytes.length) {
     const dataLen = readUint32BE(srcBytes, offset);
+    const type = String.fromCharCode(
+      srcBytes[offset + 4],
+      srcBytes[offset + 5],
+      srcBytes[offset + 6],
+      srcBytes[offset + 7]
+    );
     const chunkTotal = 12 + dataLen;
     if (offset + chunkTotal > srcBytes.length) break;
-    const type = String.fromCharCode(srcBytes[offset + 4], srcBytes[offset + 5], srcBytes[offset + 6], srcBytes[offset + 7]);
-    if (type !== 'pHYs') parts.push(srcBytes.subarray(offset, offset + chunkTotal));
-    if (type === 'IHDR' && !inserted) { parts.push(phys); inserted = true; }
+
+    if (type === 'IHDR') {
+      ihdrEnd = offset + chunkTotal;
+    } else if (type === 'pHYs' && dataLen === 9) {
+      const out = new Uint8Array(srcBytes.length);
+      out.set(srcBytes);
+      out.set(phys, offset);
+      return out.buffer;
+    } else if (type === 'IDAT') {
+      break;
+    }
     offset += chunkTotal;
   }
-  if (offset < srcBytes.length) parts.push(srcBytes.subarray(offset));
-  if (!inserted) parts.splice(1, 0, phys);
-  const total = parts.reduce((sum, part) => sum + part.length, 0);
-  const out = new Uint8Array(total);
-  let cursor = 0;
-  for (const part of parts) { out.set(part, cursor); cursor += part.length; }
+
+  // 未找到现有 pHYs，紧跟 IHDR 块后插入 21 字节 pHYs 块
+  const out = new Uint8Array(srcBytes.length + phys.length);
+  out.set(srcBytes.subarray(0, ihdrEnd), 0);
+  out.set(phys, ihdrEnd);
+  out.set(srcBytes.subarray(ihdrEnd), ihdrEnd + phys.length);
   return out.buffer;
 }
 
 function injectDpi(arrayBuffer, dpi = 300) {
   if (!(arrayBuffer instanceof ArrayBuffer)) {
     throw new TypeError('injectDpi expects an ArrayBuffer');
-  }
-  if (!Number.isFinite(Number(dpi)) || Number(dpi) < 1 || Number(dpi) > 65535) {
-    throw new RangeError(`DPI 无效: ${dpi}`);
   }
   const bytes = new Uint8Array(arrayBuffer);
   if (isJpeg(bytes)) {
@@ -233,7 +243,7 @@ function readImageDpi(arrayBuffer) {
           hasHeader: true,
         };
       }
-      if (offset + 12 + dataLen > bytes.length) break;
+      if (type === 'IDAT') break;
       offset += 12 + dataLen;
     }
     return { format: 'png', dpiX: 72, dpiY: 72, hasHeader: false };

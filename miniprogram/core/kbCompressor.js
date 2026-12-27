@@ -6,7 +6,7 @@
  * 3. 破下限无损补齐黑科技：当纯色底小寸照在 q=0.98 仍低于报名系统要求的 minKB 时，在 JPEG EOI (0xFFD9) 前插入标准 COM (0xFFFE) 注释元数据段，字节级精准落入闭区间且 0 画质损失
  */
 
-const { injectDpi, crc32 } = require('./dpiInjector');
+const { injectDpi } = require('./dpiInjector');
 
 function findJpegEoiOffset(bytes) {
   for (let i = bytes.length - 2; i >= 2; i--) {
@@ -25,9 +25,8 @@ function padJpegToTargetBytes(arrayBuffer, targetBytes) {
   }
 
   let diff = targetBytes - src.length;
-  // 单个 JPEG COM 段最小开销 4 字节；差值 1~3 时补满 4 字节（至多超目标 3 字节，
-  // 调用方以 withinRange 复核），绝不返回低于下限的文件。
-  if (diff < 4) diff = 4;
+  // 单个 JPEG COM 段最小开销为 4 字节 (FF FE 00 02)；若差值 < 4 则无需强凑或至少补 4 字节
+  if (diff < 4) return arrayBuffer;
 
   const eoiOffset = findJpegEoiOffset(src);
   const insertPos = eoiOffset !== -1 ? eoiOffset : src.length;
@@ -65,31 +64,8 @@ function padJpegToTargetBytes(arrayBuffer, targetBytes) {
 
 function computeSafeTargetBytes(minBytes, maxBytes) {
   const span = Math.max(0, maxBytes - minBytes);
-  const margin = Math.min(Math.floor(span / 2), Math.max(0, Math.min(2560, Math.floor(span * 0.38))));
-  return Math.max(minBytes, Math.min(maxBytes, minBytes + margin));
-}
-
-// PNG 无损补齐下限：在 IEND 前插入 tEXt 辅助块（最小 12+8=20 字节）。
-function padPngToTargetBytes(arrayBuffer, targetBytes) {
-  const src = new Uint8Array(arrayBuffer);
-  if (src.length >= targetBytes || src.length < 20) return arrayBuffer;
-  let diff = targetBytes - src.length;
-  if (diff < 20) diff = 20;
-  const chunk = new Uint8Array(diff);
-  const dataLen = diff - 12;
-  chunk[0] = (dataLen >>> 24) & 0xff; chunk[1] = (dataLen >>> 16) & 0xff;
-  chunk[2] = (dataLen >>> 8) & 0xff; chunk[3] = dataLen & 0xff;
-  chunk.set([0x74, 0x45, 0x58, 0x74], 4); // tEXt
-  chunk.set([0x50, 0x61, 0x64, 0x00], 8); // "Pad\0"
-  chunk.fill(0x20, 12, 8 + dataLen);
-  const crc = crc32(chunk, 4, 8 + dataLen);
-  chunk[8 + dataLen] = (crc >>> 24) & 0xff; chunk[9 + dataLen] = (crc >>> 16) & 0xff;
-  chunk[10 + dataLen] = (crc >>> 8) & 0xff; chunk[11 + dataLen] = crc & 0xff;
-  const out = new Uint8Array(src.length + diff);
-  out.set(src.subarray(0, src.length - 12), 0);
-  out.set(chunk, src.length - 12);
-  out.set(src.subarray(src.length - 12), src.length - 12 + diff);
-  return out.buffer;
+  const margin = Math.max(512, Math.min(2560, Math.floor(span * 0.38)));
+  return Math.min(maxBytes - 128, minBytes + margin);
 }
 
 /**
@@ -116,16 +92,8 @@ async function compressToKbRangeCore(opts) {
     throw new TypeError('compressToKbRangeCore requires an encodeFrame callback');
   }
 
-  const minNum = Number(minKB);
-  const maxNum = Number(maxKB);
-  if (!Number.isFinite(minNum) || !Number.isFinite(maxNum) || minNum < 0 || maxNum <= 0) {
-    throw new RangeError(`KB 区间无效: minKB=${minKB}, maxKB=${maxKB}`);
-  }
-  const minBytes = Math.round(minNum * 1024);
-  const maxBytes = Math.round(maxNum * 1024);
-  if (maxBytes <= minBytes) {
-    throw new RangeError(`KB 区间无效: 上限 ${maxKB}KB 必须大于下限 ${minKB}KB`);
-  }
+  const minBytes = Math.max(1024, Math.round(Number(minKB || 10) * 1024));
+  const maxBytes = Math.max(minBytes + 1024, Math.round(Number(maxKB || 100) * 1024));
 
   const encodeWithDpi = async (q, smoothLevel = 0) => {
     const raw = await encodeFrame(q, smoothLevel);
@@ -133,18 +101,15 @@ async function compressToKbRangeCore(opts) {
   };
 
   if (format === 'png') {
-    const rawPng = await encodeWithDpi(1.0, 0);
-    // PNG 无损格式无法靠质量压小：低于下限用 tEXt 块补齐；高于上限如实标记。
-    const pngBuf = rawPng.byteLength < minBytes
-      ? padPngToTargetBytes(rawPng, computeSafeTargetBytes(minBytes, maxBytes))
-      : rawPng;
+    const pngBuf = await encodeWithDpi(1.0, 0);
+    const sizeKB = Number((pngBuf.byteLength / 1024).toFixed(1));
     return {
       buffer: pngBuf,
       sizeBytes: pngBuf.byteLength,
-      sizeKB: Number((pngBuf.byteLength / 1024).toFixed(1)),
+      sizeKB,
       qualityUsed: 1.0,
       smoothLevel: 0,
-      paddedBytes: pngBuf.byteLength - rawPng.byteLength,
+      paddedBytes: 0,
       withinRange: pngBuf.byteLength >= minBytes && pngBuf.byteLength <= maxBytes,
     };
   }
@@ -184,7 +149,7 @@ async function compressToKbRangeCore(opts) {
 
       const baseBuf = maxQualityBuf.byteLength <= maxBytes ? maxQualityBuf : highProbe;
       const aimBytes = computeSafeTargetBytes(minBytes, maxBytes);
-      if (aimBytes > baseBuf.byteLength) {
+      if (aimBytes - baseBuf.byteLength >= 4) {
         const padded = padJpegToTargetBytes(baseBuf, aimBytes);
         return {
           buffer: padded,
@@ -247,7 +212,7 @@ async function compressToKbRangeCore(opts) {
     if (bestUnderMax) {
       const aimBytes = computeSafeTargetBytes(minBytes, maxBytes);
       const padded =
-        aimBytes > bestUnderMax.byteLength
+        aimBytes - bestUnderMax.byteLength >= 4
           ? padJpegToTargetBytes(bestUnderMax, aimBytes)
           : bestUnderMax;
       return {
@@ -266,7 +231,7 @@ async function compressToKbRangeCore(opts) {
     if (floorProbe.byteLength <= maxBytes) {
       const aimBytes = computeSafeTargetBytes(minBytes, maxBytes);
       const finalBuf =
-        floorProbe.byteLength < minBytes && aimBytes > floorProbe.byteLength
+        floorProbe.byteLength < minBytes && aimBytes - floorProbe.byteLength >= 4
           ? padJpegToTargetBytes(floorProbe, aimBytes)
           : floorProbe;
       return {

@@ -55,7 +55,6 @@ Page({
           wx.showToast({ title: check.message, icon: 'none' });
         }
       },
-      fail: () => wx.showToast({ title: '读取剪贴板失败，请手动粘贴', icon: 'none' }),
     });
   },
 

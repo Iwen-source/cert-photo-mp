@@ -1,4 +1,4 @@
-const { buildPdfFromJpegs } = require('../../../../core/pdfBuilder');
+const { buildPdfFromJpegs } = require('../../pdfBuilder');
 const canvasHelper = require('../../../../core/canvasHelper');
 const watermarkGuard = require('../../../../core/watermarkGuard');
 const unlockGate = require('../../../../services/unlockGate');

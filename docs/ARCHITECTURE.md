@@ -2,7 +2,7 @@
 
 > **工程路径**：`<project-root>`（微信开发者工具直接打开根目录）
 > **AppID**：`<your-appid>` ｜ **基础库基准**：`3.18.2`（向下兼容至 `2.30.0+`）
-> **架构定位**：纯端侧本地图像处理 + 云开发极简门禁鉴权（图片 0 上传、0 GPU 服务器成本、主包含端侧 ONNX 模型约 868KB（不含模型约 361KB））
+> **架构定位**：纯端侧本地图像处理 + 云开发极简门禁鉴权（图片 0 上传、0 GPU 服务器成本、主包 `< 300KB` 秒开）
 
 ---
 
@@ -18,9 +18,9 @@
    - 照片像素裁剪、换底色、二分法压 KB、300 DPI 注入、水印合成、二期 A4 拼版与 PDF 生成 **100% 在手机本地内存/沙盒完成**，绝不上传云存储或云函数。
    - 云开发仅承载：静默登录拉取配置、激励视频/付费解锁凭证（`unlock_token`）签发与核销、虚拟支付订单与漏斗埋点。
 3. **商业变现防绕过红线（先看烤死水印预览 + 真实达标参数，后解锁交付原文件）**
-   - 预览态与交付态**物理双缓冲隔离**：UI 预览图必须在 Canvas 像素层直接烤入满屏半透明斜纹水印（杜绝 CSS 遮罩截屏白嫖）；无水印原图仅以 `ArrayBuffer` 驻留内存，必须凭解锁校验通过（VIP/广告完播/兜底额度；当前实现无持久化一次性 unlock_token，同会话内解锁凭证可复用导出）才写入临时文件触发保存或转发。
+   - 预览态与交付态**物理双缓冲隔离**：UI 预览图必须在 Canvas 像素层直接烤入满屏半透明斜纹水印（杜绝 CSS 遮罩截屏白嫖）；无水印原图仅以 `ArrayBuffer` 驻留内存，必须凭云函数核销通过（VIP 或有效一次性 `unlock_token`）才写入临时文件触发保存或转发。
 4. **包体积与性能红线**
-   - 不引入 Vant / TDesign 等动辄 500KB+ 的重型 UI 库；主包（不含 ONNX 模型）由 `scripts/verify-architecture.js` 预算门禁控制在 440KB 内，主包+分包（不含模型）500KB 内。
+   - 不引入 Vant / TDesign 等动辄 500KB+ 的重型 UI 库；主包严格控制在 **`< 300KB`** 实现冷启动秒开。
    - AI 模型绝不打入代码包，采用云存储 CDN 按需懒加载至 `wx.env.USER_DATA_PATH` 本地持久化缓存。
 
 ---
@@ -33,9 +33,9 @@
 
 | 应用模块 | 参考开源项目 | 开源协议 | 复用内容与本土化改造方案 |
 |---|---|---|---|
-| **寸照规格字典 & 六寸排版几何计算** | [`Zeyi-Lin/HivisionIDPhotos`](https://github.com/Zeyi-Lin/HivisionIDPhotos) | `Apache-2.0` | **拿什么**：提取 `size_list_CN.csv` 常用像素宽高/物理毫米映射表，以及六寸相纸（`1800×1200px @ 300DPI`）自动计算行列间距的排版几何公式。<br>**改什么**：**不引入其 Python 后端**；清洗剔除敏感考试机构专名，浓缩为 12 个高频预设 + 顶部自由像素/KB 输入框。 |
+| **寸照规格字典 & 六寸排版几何计算** | [`Zeyi-Lin/HivisionIDPhotos`](https://github.com/Zeyi-Lin/HivisionIDPhotos) | `Apache-2.0` | **拿什么**：提取 `size_list_CN.csv` 常用像素宽高/物理毫米映射表，以及六寸相纸（`1800×1200px @ 300DPI`）自动计算行列间距的排版几何公式。<br>**改什么**：**不引入其 Python 后端**；清洗剔除敏感考试机构专名，浓缩为 25+ 高频预设 + 顶部自由像素/KB 输入框。 |
 | **无损 300 DPI 文件头改写** | [`shutterstock/changeDPI`](https://github.com/shutterstock/changeDPI) | `MIT` | **拿什么**：核心 `src/index.js`（约 100 行）直接修改 JPEG `JFIF APP0` 段密度字节与 PNG `pHYs` 物理像素块 + CRC32 校验算法，不重编码图像像素。<br>**改什么**：原库依赖浏览器 `Blob` / `atob`，改造为纯小程序 **`ArrayBuffer -> ArrayBuffer`** 零依赖函数（仅 `~2.5KB`）。 |
-| **手势裁剪矩阵与边界回弹** | [`1977474741/image-cropper`](https://github.com/1977474741/image-cropper) | `MIT` | **拿什么**：复用其成熟的双指缩放中心点锁定、拖拽边界吸附回弹、90° 旋转坐标映射数学逻辑。<br>**改什么**：剔除其旧版 `wx.createCanvasContext` 导出代码，重写为 **JS 触摸手势 + <canvas type="2d"> / OffscreenCanvas**（当前实现无 WXS），并在取景框内叠加**证件照标准头肩比虚线引导蒙层**。 |
+| **手势裁剪矩阵与边界回弹** | [`1977474741/image-cropper`](https://github.com/1977474741/image-cropper) | `MIT` | **拿什么**：复用其成熟的双指缩放中心点锁定、拖拽边界吸附回弹、90° 旋转坐标映射数学逻辑。<br>**改什么**：剔除其旧版 `wx.createCanvasContext` 导出代码，重写为 **`WXS 视图层手势 + <canvas type="2d"> / OffscreenCanvas`**，并在取景框内叠加**证件照标准头肩比虚线引导蒙层**。 |
 | **端侧离线人像分割模型（L2 增强档）** | MediaPipe `selfie_segmentation.onnx` / 端侧 ONNX 范式 (`weixin-mini-ai`) | `Apache-2.0` | **拿什么**：采用 `~450KB` 极轻量 `selfie_segmentation.onnx` 作为首期生活照端侧抠图模型，配合微信原生 `wx.createInferenceSession`（基础库 `2.30.0+` 支持）在手机 NPU/CPU 离线推理出 Alpha Mask。<br>**改什么**：放入云存储 CDN，仅当用户点击「生活照智能抠图」时首次下载并缓存至 `USER_DATA_PATH`，页面销毁强制 `session.destroy()` 防 OOM。 |
 
 ### 2.2 明确不直接套用（避坑淘汰）的开源方案
@@ -55,7 +55,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph UI["视图交互层 (Native WXML + CSS Vars + JS 触摸手势)"]
+    subgraph UI["视图交互层 (Native WXML + CSS Vars + WXS 60fps 手势)"]
         P1["首页：规格检索 / 自定义 px & KB / 隐私本地处理标识"]
         P2["编辑工作台：人像头肩框裁剪 + 纯色换底 + 目标 KB/DPI 设定"]
         P3["预览与交付台：真实达标参数看板 + 满屏斜纹水印预览 + 解锁门禁弹窗"]
@@ -73,7 +73,7 @@ flowchart TB
 
     subgraph MONETIZE["商业化与交付网关层 (miniprogram/services/)"]
         M1["adManager: 主备激励视频 fallback + 插屏频控(≤2次/日) + Banner"]
-        M2["unlockGate: 校验 VIP / 云端策略开关 / 广告解锁"]
+        M2["unlockGate: 校验 VIP / 云端策略开关 / 一次性 unlock_token 核销"]
         M3["exporter: 写入沙盒命名文件 -> 存手机相册 + wx.shareFileMessage 直发电脑"]
     end
 
@@ -112,7 +112,7 @@ sequenceDiagram
         U->>Ad: 选择「看视频免费解锁」或「单次/7天会员免广支付」
         Ad-->>U: 激励视频 onClose(res.isEnded === true) 完播（中途关闭严禁放行并弹会员挽留）
         U->>CF: ad.issueAndConsumeToken (带时间戳与日频防刷签名)
-        CF-->>U: 校验 VIP/兜底额度（事务原子占用）-> { allowed: true }
+        CF-->>U: 签发并原子核销一次性 unlock_token -> { allowed: true }
         Core-->>U: 释放 cleanBuffer -> 存相册 + 一键转发无损原文件至微信传输助手
     end
 ```
@@ -170,7 +170,7 @@ cert-photo-mp/
     ├── app.json                        # 页面路由 + subpackages 二期分包预留声明
     ├── app.wxss                        # 极简工具风 CSS Variables 设计令牌（主色、间距、安全区适配）
     ├── config/
-    │   ├── photoSpecs.js               # 【脱敏版】12 个高频寸照规格字典（源自 HivisionIDPhotos 清洗）
+    │   ├── photoSpecs.js               # 【脱敏版】25+ 高频寸照规格字典（源自 HivisionIDPhotos 清洗）
     │   ├── bgColors.js                 # 标准证件底色库（白/标准蓝/浅蓝/中国红/渐变灰 RGB 值）
     │   └── adUnits.js                  # 流量主广告单元 ID 配置（主/备激励视频、插屏、Banner 占位开关）
     ├── core/                           # 【纯端侧图像核心引擎】零 UI 耦合，方便独立单测验收
@@ -186,7 +186,7 @@ cert-photo-mp/
     │   ├── unlockGate.js               # 导出门禁控制器（串联 VIP 判断、免广期判断、弹窗拉起与核销）
     │   └── exporter.js                 # 保存系统相册（含权限拒绝引导重开）+ shareFileMessage 发电脑
     ├── components/                     # 【轻量自研组件，0 第三方 UI 库依赖】
-    │   ├── photo-cropper/              # 基于 Canvas 2D + JS 手势矩阵 + 头肩虚线辅助框的裁剪组件
+    │   ├── photo-cropper/              # 基于 Canvas 2D + WXS 手势矩阵 + 头肩虚线辅助框的裁剪组件
     │   ├── unlock-modal/               # 核心转化拦截弹窗（看视频免费存 / 单次解锁 / 7天免广会员）
     │   └── ad-banner-slot/             # 自适应安全间距合规 Banner 容器（VIP 或免广开关关闭时自动隐藏）
     ├── pages/
@@ -217,7 +217,7 @@ cert-photo-mp/
 
 1. **阶段 1（基建骨架与规格库）**：清理 `cert-photo-mp` 默认 QuickStart 模板冗余页，搭建上述目录骨架、`app_config` 云端策略协议、`certCore` 静默登录云函数，以及脱敏后的 `photoSpecs.js` 与首页选规格/自定义参数流。
 2. **阶段 2（核心图像引擎与单测）**：落地 `dpiInjector.js`（300 DPI）、`kbCompressor.js`（二分法 + `COM` 段下限填充精确卡 `[minKB, maxKB]`）、`watermarkGuard.js`（双缓冲水印隔离），编写 Node 端字节级校验脚本验证输出的 JPEG 头 DPI=300、像素尺寸与字节数 100% 落在设定区间。
-3. **阶段 3（手势裁剪与本地换底工作台）**：落地 `photo-cropper`（Canvas 2D + JS 手势 + 头肩引导框）与 L1 边缘漫水容差纯色换底（+ L2 `createInferenceSession` ONNX 插件化接口）。
+3. **阶段 3（手势裁剪与本地换底工作台）**：落地 `photo-cropper`（Canvas 2D + WXS 手势 + 头肩引导框）与 L1 边缘漫水容差纯色换底（+ L2 `createInferenceSession` ONNX 插件化接口）。
 4. **阶段 4（商业化门禁与双通道无损导出）**：接通预览页烤死水印展示、`unlock-modal` 激励视频完播核销闭环（含开发态模拟广告开关与 `1004` 每日 1 次兜底）、保存相册 + `wx.shareFileMessage` 原文件直发电脑。
 5. **阶段 5（二期分包扩展）**：在 `subpackages/` 下扩展六寸晶格拼版、证件 A4 水印拼图与 4KB 纯 JS 多图合 PDF。
 

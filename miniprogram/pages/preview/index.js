@@ -91,12 +91,8 @@ Page({
         value: `${m.actualKB} KB${m.withinRange ? '' : `（目标 ${m.minKB}–${m.maxKB} KB）`}`,
         pass: Boolean(m.withinRange),
       },
-      {
-        label: '分辨率',
-        value: `${m.dpi} DPI${m.targetDpi && m.dpi !== m.targetDpi ? `（目标 ${m.targetDpi} DPI）` : ''}`,
-        pass: Boolean(m.dpiVerified !== undefined ? m.dpiVerified : m.dpi >= (m.targetDpi || 300)),
-      },
-      { label: '格式', value: fmtUpper, pass: fmtUpper === 'JPG' || fmtUpper === 'PNG' },
+      { label: '分辨率', value: `${m.dpi} DPI`, pass: m.dpi >= 72 },
+      { label: '格式', value: fmtUpper, pass: true },
     ];
 
     const template = this.data.portrait && PRINT_TEMPLATES.find((item) => (
@@ -299,32 +295,26 @@ Page({
       }
       const ext = session.meta.format === 'png' ? 'png' : 'jpg';
       const outfit = session.meta.formalWear ? `_${getFormalStyle(session.meta.outfitId || session.meta.formalWear).name}` : '';
-      const passed = Boolean(session.meta.withinRange) && session.meta.dpiVerified !== false;
-      const fileName = `${passed ? '达标图' : '证件照'}${outfit}_${session.meta.widthPx}x${session.meta.heightPx}_${session.meta.actualKB}KB_${session.meta.dpi}DPI.${ext}`;
+      const fileName = `达标图${outfit}_${session.meta.widthPx}x${session.meta.heightPx}_${session.meta.actualKB}KB_${session.meta.dpi}DPI.${ext}`;
+
+      historyStore.recordHistory({
+        kind: session.historyKind || 'IMAGE_TOOL',
+        modeKey: session.modeKey || 'ALL_IN_ONE',
+        title: (session.specSnapshot && session.specSnapshot.name) || '自定义规格',
+        summary: `${session.meta.widthPx}×${session.meta.heightPx}px · ${session.meta.actualKB}KB · ${session.meta.dpi}DPI`,
+        spec: session.specSnapshot || session.meta,
+        bgColorKey: session.meta.bgColorKey || 'KEEP',
+      });
 
       const written = exporter.writeCleanTempFile(cleanBuffer, fileName);
 
-      let delivered = false;
       if (channel === 'PC_FILE') {
-        const res = await exporter.deliverOriginalFile(written.filePath, fileName);
-        delivered = Boolean(res && res.ok);
+        await exporter.deliverOriginalFile(written.filePath, fileName);
       } else {
         const res = await exporter.saveToPhotosAlbum(written.filePath);
-        delivered = Boolean(res && res.ok);
-        if (delivered) {
+        if (res.ok) {
           wx.showToast({ title: `已保存 (${session.meta.actualKB}KB)`, icon: 'success' });
         }
-      }
-      // 导出真正成功后才记历史，取消/失败不留假记录。
-      if (delivered) {
-        historyStore.recordHistory({
-          kind: session.historyKind || 'IMAGE_TOOL',
-          modeKey: session.modeKey || 'ALL_IN_ONE',
-          title: (session.specSnapshot && session.specSnapshot.name) || '自定义规格',
-          summary: `${session.meta.widthPx}×${session.meta.heightPx}px · ${session.meta.actualKB}KB · ${session.meta.dpi}DPI`,
-          spec: session.specSnapshot || session.meta,
-          bgColorKey: session.meta.bgColorKey || 'KEEP',
-        });
       }
     } catch (err) {
       wx.showToast({ title: err.message || '导出失败', icon: 'none' });

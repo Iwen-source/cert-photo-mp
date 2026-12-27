@@ -8,8 +8,7 @@ const MAX_ITEMS = 20;
 
 function listHistory(kind) {
   try {
-    const raw = wx.getStorageSync(STORAGE_KEY);
-    const all = Array.isArray(raw) ? raw : [];
+    const all = wx.getStorageSync(STORAGE_KEY) || [];
     if (!kind) return all;
     return all.filter((item) => item.kind === kind);
   } catch (_) {
@@ -19,12 +18,11 @@ function listHistory(kind) {
 
 function recordHistory(entry) {
   try {
-    const raw = wx.getStorageSync(STORAGE_KEY);
-    const all = Array.isArray(raw) ? raw : [];
+    const all = wx.getStorageSync(STORAGE_KEY) || [];
     const next = [
       Object.assign(
         {
-          id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          id: `rec_${Date.now()}`,
           createdAt: Date.now(),
         },
         entry

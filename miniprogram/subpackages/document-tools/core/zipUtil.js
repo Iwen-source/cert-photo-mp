@@ -37,22 +37,27 @@ function utf8Decode(bytes) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let out = '';
   let i = 0;
-  const cont = (idx) => idx < u8.length && (u8[idx] & 0xc0) === 0x80;
-  while (i < u8.length) {
-    const b0 = u8[i];
-    if (b0 < 0x80) { out += String.fromCharCode(b0); i++; continue; }
-    let cp = -1; let len = 0;
-    if (b0 >= 0xc2 && b0 <= 0xdf && cont(i + 1)) { cp = ((b0 & 0x1f) << 6) | (u8[i + 1] & 0x3f); len = 2; }
-    else if (b0 >= 0xe0 && b0 <= 0xef && cont(i + 1) && cont(i + 2)) {
-      cp = ((b0 & 0x0f) << 12) | ((u8[i + 1] & 0x3f) << 6) | (u8[i + 2] & 0x3f); len = 3;
-      if (cp < 0x800 || (cp >= 0xd800 && cp <= 0xdfff)) cp = -1;
-    } else if (b0 >= 0xf0 && b0 <= 0xf4 && cont(i + 1) && cont(i + 2) && cont(i + 3)) {
-      cp = ((b0 & 0x07) << 18) | ((u8[i + 1] & 0x3f) << 12) | ((u8[i + 2] & 0x3f) << 6) | (u8[i + 3] & 0x3f); len = 4;
-      if (cp < 0x10000 || cp > 0x10ffff) cp = -1;
+  const len = u8.length;
+  while (i < len) {
+    const b0 = u8[i++];
+    if (b0 < 0x80) {
+      out += String.fromCharCode(b0);
+    } else if ((b0 & 0xe0) === 0xc0 && i < len) {
+      const b1 = u8[i++];
+      out += String.fromCharCode(((b0 & 0x1f) << 6) | (b1 & 0x3f));
+    } else if ((b0 & 0xf0) === 0xe0 && i + 1 < len) {
+      const b1 = u8[i++];
+      const b2 = u8[i++];
+      out += String.fromCharCode(((b0 & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f));
+    } else if ((b0 & 0xf8) === 0xf0 && i + 2 < len) {
+      const b1 = u8[i++];
+      const b2 = u8[i++];
+      const b3 = u8[i++];
+      const cp = (((b0 & 0x07) << 18) | ((b1 & 0x3f) << 12) | ((b2 & 0x3f) << 6) | (b3 & 0x3f)) - 0x10000;
+      out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+    } else {
+      out += '\uFFFD';
     }
-    if (cp < 0) { out += '\uFFFD'; i++; continue; }
-    out += String.fromCodePoint(cp);
-    i += len;
   }
   return out;
 }
@@ -145,9 +150,7 @@ const FIXED_DIST_TREE = (() => {
   return buildHuffmanTree(lens);
 })();
 
-const MAX_INFLATE_OUTPUT = 64 * 1024 * 1024;
-
-function inflateRaw(input, maxOutput = MAX_INFLATE_OUTPUT) {
+function inflateRaw(input) {
   const src = input instanceof Uint8Array ? input : new Uint8Array(input);
   let bitPos = 0;
   const totalBits = src.length * 8;
@@ -189,11 +192,8 @@ function inflateRaw(input, maxOutput = MAX_INFLATE_OUTPUT) {
       const p = bitPos >> 3;
       if (p + 4 > src.length) throw new Error('INFLATE_BAD_STORED');
       const len = src[p] | (src[p + 1] << 8);
-      const nlen = src[p + 2] | (src[p + 3] << 8);
-      if ((len ^ nlen) !== 0xffff) throw new Error('INFLATE_BAD_STORED_NLEN');
       const start = p + 4;
       if (start + len > src.length) throw new Error('INFLATE_STORED_OVERFLOW');
-      if (out.length + len > maxOutput) throw new Error('INFLATE_OUTPUT_TOO_LARGE');
       for (let i = 0; i < len; i++) out.push(src[start + i]);
       bitPos = (start + len) * 8;
     } else if (btype === 1 || btype === 2) {
@@ -235,7 +235,6 @@ function inflateRaw(input, maxOutput = MAX_INFLATE_OUTPUT) {
       while (true) {
         const sym = decodeSymbol(litTree);
         if (sym < 256) {
-          if (out.length >= maxOutput) throw new Error('INFLATE_OUTPUT_TOO_LARGE');
           out.push(sym);
         } else if (sym === 256) {
           break;
@@ -246,8 +245,6 @@ function inflateRaw(input, maxOutput = MAX_INFLATE_OUTPUT) {
           const distSym = decodeSymbol(distTree);
           if (distSym < 0 || distSym >= DIST_BASE.length) throw new Error('INFLATE_BAD_DIST');
           const dist = DIST_BASE[distSym] + (DIST_EXTRA[distSym] ? readBits(DIST_EXTRA[distSym]) : 0);
-          if (dist > out.length) throw new Error('INFLATE_BAD_DIST_RANGE');
-          if (out.length + length > maxOutput) throw new Error('INFLATE_OUTPUT_TOO_LARGE');
           for (let i = 0; i < length; i++) {
             out.push(out[out.length - dist]);
           }
@@ -260,18 +257,18 @@ function inflateRaw(input, maxOutput = MAX_INFLATE_OUTPUT) {
   return new Uint8Array(out);
 }
 
-function inflateZlib(input, maxOutput = MAX_INFLATE_OUTPUT) {
+function inflateZlib(input) {
   const u8 = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (u8.length < 6) throw new Error('ZLIB_TOO_SHORT');
   const cmf = u8[0];
   const flg = u8[1];
   if ((cmf & 0x0f) !== 8 || ((cmf << 8) | flg) % 31 !== 0) {
     // 若非标准 zlib 头则尝试按 raw deflate 解压
-    return inflateRaw(u8, maxOutput);
+    return inflateRaw(u8);
   }
   let offset = 2;
   if (flg & 0x20) offset += 4; // FDICT
-  return inflateRaw(u8.subarray(offset, u8.length - 4), maxOutput);
+  return inflateRaw(u8.subarray(offset, u8.length - 4));
 }
 
 // ============ ZIP 读取与无损打包 ============
@@ -308,8 +305,7 @@ function parseZip(buffer, entryFilter) {
   let eocdOffset = -1;
   const minPos = Math.max(0, u8.length - 65557);
   for (let i = u8.length - 22; i >= minPos; i--) {
-    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06
-      && i + 22 + readU16LE(u8, i + 20) === u8.length) {
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) {
       eocdOffset = i;
       break;
     }
@@ -323,15 +319,9 @@ function parseZip(buffer, entryFilter) {
 
   let pos = cdOffset;
   for (let i = 0; i < totalEntries; i++) {
-    if (pos + 46 > u8.length || readU32LE(u8, pos) !== 0x02014b50) throw new Error('INVALID_ZIP: 中央目录损坏');
-    const flags = readU16LE(u8, pos + 8);
+    if (pos + 46 > u8.length || readU32LE(u8, pos) !== 0x02014b50) break;
     const method = readU16LE(u8, pos + 10);
-    const expectedCrc = readU32LE(u8, pos + 16);
     const compSize = readU32LE(u8, pos + 20);
-    const uncompSize = readU32LE(u8, pos + 24);
-    if (flags & 0x0001) throw new Error('INVALID_ZIP: 不支持加密条目');
-    if (compSize === 0xffffffff || uncompSize === 0xffffffff) throw new Error('INVALID_ZIP: 不支持 ZIP64');
-    if (uncompSize > MAX_INFLATE_OUTPUT) throw new Error('INVALID_ZIP: 条目解压体积超限');
     const nameLen = readU16LE(u8, pos + 28);
     const extraLen = readU16LE(u8, pos + 30);
     const commentLen = readU16LE(u8, pos + 32);
@@ -348,14 +338,11 @@ function parseZip(buffer, entryFilter) {
     const dataStart = localOffset + 30 + lNameLen + lExtraLen;
     const compData = u8.subarray(dataStart, dataStart + compSize);
 
-    if (files.has(name)) throw new Error(`INVALID_ZIP: 重复条目 ${name}`);
-    let data = null;
-    if (method === 0) data = compData.slice();
-    else if (method === 8) data = inflateRaw(compData, Math.max(uncompSize, 1));
-    else continue;
-    if (data.length !== uncompSize) throw new Error(`INVALID_ZIP: 条目大小不符 ${name}`);
-    if (crc32(data) !== expectedCrc) throw new Error(`INVALID_ZIP: CRC 校验失败 ${name}`);
-    files.set(name, data);
+    if (method === 0) {
+      files.set(name, compData.slice());
+    } else if (method === 8) {
+      files.set(name, inflateRaw(compData));
+    }
   }
   return files;
 }

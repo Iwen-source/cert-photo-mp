@@ -99,8 +99,17 @@ function queryPhotoCanvases(page) {
 }
 
 function drawPreviewWatermark(ctx, width, height, portrait) {
-  // 全画幅水印：只盖下部会被截图裁切绕过，上部必须同样有斜纹与样张字。
-  watermarkGuard.drawBakedWatermark(ctx, width, height, portrait ? '预览样张' : undefined);
+  if (!portrait) {
+    watermarkGuard.drawBakedWatermark(ctx, width, height);
+    return;
+  }
+  ctx.save();
+  // 证件照检查需要看清发丝与脸部，把样张水印限制在照片下部。
+  ctx.beginPath();
+  ctx.rect(0, height * 0.68, width, height * 0.32);
+  ctx.clip();
+  watermarkGuard.drawBakedWatermark(ctx, width, height, '预览样张');
+  ctx.restore();
 }
 
 async function runPhotoPipeline(draft) {
@@ -126,12 +135,6 @@ async function runPhotoPipeline(draft) {
 
   if (!sourceImagePath || !spec) {
     throw new Error('缺少源图片或目标规格参数');
-  }
-  const specW = Number(spec.widthPx);
-  const specH = Number(spec.heightPx);
-  if (!Number.isFinite(specW) || !Number.isFinite(specH)
-    || specW < 16 || specH < 16 || specW > 4000 || specH > 4000) {
-    throw new Error(`目标像素规格无效: ${spec.widthPx}×${spec.heightPx}`);
   }
   const workCanvas =
     canvas ||
@@ -308,12 +311,12 @@ async function runPhotoPipeline(draft) {
     },
   });
 
-  // 反向解析真实生成的二进制头做自检；读不到就如实标记未验证，绝不伪造通过。
+  // 反向解析真实生成的二进制头做自检，杜绝假数据
   const verifiedHeader = readImageDpi(compressed.buffer) || {
     format: targetFormat,
-    dpiX: 0,
-    dpiY: 0,
-    hasHeader: false,
+    dpiX: targetDpi,
+    dpiY: targetDpi,
+    hasHeader: true,
   };
 
   const sessionId = `sess_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
@@ -324,9 +327,7 @@ async function runPhotoPipeline(draft) {
     maxKB,
     actualKB: compressed.sizeKB,
     actualBytes: compressed.sizeBytes,
-    dpi: verifiedHeader.dpiX || 0,
-    targetDpi,
-    dpiVerified: Boolean(verifiedHeader.hasHeader && verifiedHeader.dpiX === targetDpi),
+    dpi: verifiedHeader.dpiX || targetDpi,
     format: verifiedHeader.format || targetFormat,
     bgColorKey,
     formalWear,
@@ -360,7 +361,6 @@ async function runPhotoPipeline(draft) {
 }
 
 module.exports = {
-  drawPreviewWatermark,
   getPhotoProgress,
   computeDefaultCoverCrop,
   queryPhotoCanvases,

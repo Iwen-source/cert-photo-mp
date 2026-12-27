@@ -40,8 +40,7 @@ function playSingleUnit(adUnitId) {
 async function playRewardedVideo(presetMockOutcome = '') {
   cloudClient.trackAdEvent({ slotType: 'REWARD', event: 'TRIGGER' });
 
-  // 预设模拟结果仅 develop 模拟模式可信；正式版忽略，防止伪造完播。
-  if (presetMockOutcome && adConfig.isMockEnabled()) {
+  if (presetMockOutcome) {
     if (presetMockOutcome === 'ENDED') {
       cloudClient.trackAdEvent({ slotType: 'REWARD', event: 'ENDED' });
       return { status: 'ENDED' };
@@ -54,12 +53,7 @@ async function playRewardedVideo(presetMockOutcome = '') {
     return { status: 'ABORTED' };
   }
 
-  if (!adConfig.hasRealRewardAd() && !adConfig.isMockEnabled()) {
-    // 正式版未配置广告位时不暴露模拟入口，按无填充走云端每日兜底额度。
-    cloudClient.trackAdEvent({ slotType: 'REWARD', event: 'NO_FILL' });
-    return { status: 'NO_FILL', errCode: 1004 };
-  }
-  if (adConfig.isMockEnabled()) {
+  if (adConfig.isMockEnabled() || !adConfig.hasRealRewardAd()) {
     return new Promise((resolve) => {
       // 注意：微信 showActionSheet 单项严格保持短文案，防止部分平台因超长走 fail 静默拦截
       wx.showActionSheet({
