@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node Tests & Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JS syntax and JSON validity
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, subprocess, sys
+
+          js_files = sorted(
+              p for p in glob.glob("**/*.js", recursive=True)
+              if "node_modules" not in p.split(os.sep) and ".git" not in p.split(os.sep)
+          )
+          json_files = sorted(
+              p for p in glob.glob("**/*.json", recursive=True)
+              if "node_modules" not in p.split(os.sep) and ".git" not in p.split(os.sep)
+          )
+
+          failed = False
+          for f in js_files:
+              r = subprocess.run(["node", "--check", f], capture_output=True, text=True)
+              if r.returncode != 0:
+                  print(f"JS syntax error in {f}:\n{r.stderr}", file=sys.stderr)
+                  failed = True
+
+          for f in json_files:
+              try:
+                  with open(f, encoding="utf-8-sig") as fh:
+                      json.load(fh)
+              except Exception as exc:
+                  print(f"Invalid JSON in {f}: {exc}", file=sys.stderr)
+                  failed = True
+
+          print(f"Validated {len(js_files)} JS files and {len(json_files)} JSON files.")
+          if failed:
+              sys.exit(1)
+          PY
+
+      - name: Run document tools E2E tests
+        run: node scripts/test-document-tools.js
+
+      - name: Run photo & full-chain E2E tests
+        run: node scripts/test-e2e-functional.js
